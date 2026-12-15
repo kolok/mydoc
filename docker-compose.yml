@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mydoc
+      POSTGRES_PASSWORD: mydoc
+      POSTGRES_DB: mydoc
+    ports: ["5442:5432"]
+    volumes: [mydoc-pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mydoc"]
+      interval: 2s
+      retries: 20
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mydoc
+      POSTGRES_PASSWORD: mydoc
+      POSTGRES_DB: mydoc_test
+    ports: ["5443:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mydoc"]
+      interval: 2s
+      retries: 20
+volumes:
+  mydoc-pg:

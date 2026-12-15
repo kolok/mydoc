@@ -1,0 +1,6 @@
+drizzle
+.next
+.next-e2e
+node_modules
+pnpm-lock.yaml
+src/components/ui
