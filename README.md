@@ -1,40 +1,42 @@
 # mydoc
 
-Outil de documentation orienté base de données, à la Notion : pages imbriquées, éditeur par blocs collaboratif en temps réel,
-bases de données (tableau, Kanban, liste, galerie, calendrier) dont chaque ligne est une page.
+Database-oriented documentation tool (Notion-style): nested pages, real-time collaborative block editor,
+databases (table, Kanban, list, gallery, calendar) where each row is a page.
 
-## Démarrage
+**Language:** The codebase and UI are **English-only** (including demo seed labels and agent documentation).
+
+## Getting started
 
 ```bash
 pnpm install
-cp .env.example .env            # puis renseigner BETTER_AUTH_SECRET (openssl rand -base64 32)
-pnpm db:up                      # Postgres dev (5442) et test (5443) via Docker
+cp .env.example .env            # set BETTER_AUTH_SECRET (openssl rand -base64 32)
+pnpm db:up                      # Postgres dev (5442) and test (5443) via Docker
 pnpm db:migrate && pnpm db:seed
 pnpm dev                        # http://localhost:3100 — demo@mydoc.local / motdepasse123
 ```
 
 ## ProConnect
 
-1. Déclarer l'application sur l'espace partenaires ProConnect (environnement d'intégration d'abord).
-2. URL de redirection : `http://localhost:3100/api/auth/callback/proconnect`,
-   URL de déconnexion : `http://localhost:3100/login`.
-3. Renseigner `PROCONNECT_CLIENT_ID` / `PROCONNECT_CLIENT_SECRET` (et `PROCONNECT_DISCOVERY_URL` pour la production).
-   Le bouton « S'identifier avec ProConnect » apparaît dès que l'identifiant client est défini.
-4. En production, `ENABLE_PASSWORD_AUTH=false` pour n'autoriser que ProConnect.
+1. Register the application on the ProConnect partner portal (integration environment first).
+2. Redirect URL: `http://localhost:3100/api/auth/callback/proconnect`,
+   logout URL: `http://localhost:3100/login`.
+3. Set `PROCONNECT_CLIENT_ID` / `PROCONNECT_CLIENT_SECRET` (and `PROCONNECT_DISCOVERY_URL` for production).
+   The “Sign in with ProConnect” button appears once the client ID is set.
+4. In production, `ENABLE_PASSWORD_AUTH=false` to allow only ProConnect.
 
-## Fonctionnalités
-- Sidebar : arbre de pages (glisser-déposer pour réordonner / imbriquer), favoris, corbeille, espaces de travail, membres et rôles.
-- Pages : icône emoji, couverture, titre, pleine largeur, fil d'Ariane, recherche plein texte ⌘K.
-- Éditeur BlockNote : slash menu en français, sous-pages `/page`, bases intégrées `/base`, mentions `@`, images.
-- Collaboration : Yjs + Hocuspocus, curseurs et présence.
-- Bases : 13 types de propriétés (select, statut, date, personne, relation…), filtres, tris, groupement,
-  vues tableau / Kanban / liste / galerie / calendrier, aperçu latéral des lignes.
+## Features
+- Sidebar: page tree (drag-and-drop to reorder/nest), favorites, trash, workspaces, members and roles.
+- Pages: emoji icon, cover, title, full width, breadcrumbs, ⌘K full-text search.
+- BlockNote editor: English slash menu, sub-pages `/page`, embedded databases, mentions `@`, images.
+- Collaboration: Yjs + Hocuspocus, cursors and presence.
+- Databases: 13 property types (select, status, date, person, relation…), filters, sorts, grouping,
+  table / Kanban / list / gallery / calendar views, row side peek.
 
 ## Production
-Deux processus : `next start` et `tsx collab/server.ts`. Servir le serveur collab **sur le même site** que l'app
-(ex. `wss://app.exemple.fr/collab` via le reverse-proxy) : il s'authentifie avec le cookie de session.
-Remplacer le stockage local `/uploads` par un stockage objet (S3) dans `src/app/api/upload/route.ts`.
+Two processes: `next start` and `tsx collab/server.ts`. Serve the collab server **on the same site** as the app
+(e.g. `wss://app.example.com/collab` via reverse proxy): it authenticates with the session cookie.
+Replace local `/uploads` storage with object storage (S3) in `src/app/api/upload/route.ts`.
 
 ## Tests
-`pnpm verify` (types, lint, unitaires) et `pnpm test:e2e` (Playwright : pages, bases, collaboration à deux navigateurs,
-connexion ProConnect contre un fournisseur OIDC simulé). Voir `CLAUDE.md` pour le harnais agent.
+`pnpm verify` (types, lint, unit) and `pnpm test:e2e` (Playwright: pages, databases, two-browser collaboration,
+ProConnect sign-in against a mock OIDC provider). See `CLAUDE.md` for the agent harness.

@@ -20,8 +20,8 @@ export interface Collaborator {
 }
 
 /**
- * Crée un provider Hocuspocus pour une page. L'auth se fait via le cookie de session
- * (même site que l'app) ; le token est un simple marqueur pour déclencher onAuthenticate.
+ * Creates a Hocuspocus provider for a page. Auth uses the session cookie
+ * (same site as the app); the token is a simple marker to trigger onAuthenticate.
  */
 export function useCollabProvider(pageId: string) {
   const [state, setState] = useState<{ doc: Y.Doc; provider: HocuspocusProvider; pageId: string } | null>(null);

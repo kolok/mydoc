@@ -29,5 +29,5 @@ export function PageIcon({
 }
 
 export function pageTitle(title: string | null | undefined) {
-  return title?.trim() ? title : "Sans titre";
+  return title?.trim() ? title : "Untitled";
 }

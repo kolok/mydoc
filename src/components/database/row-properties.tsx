@@ -7,7 +7,7 @@ import { useDatabaseMutations, useDatabaseQuery } from "@/hooks/use-database";
 import { PropertyCell } from "./cells";
 import { TypeList } from "./property-menu";
 
-/** Panneau des propriétés affiché en haut d'une page qui est une ligne de base de données. */
+/** Property panel at the top of a page that is a database row. */
 export function RowProperties({ rowId, databaseId }: { rowId: string; databaseId: string }) {
   const { data } = useDatabaseQuery(databaseId);
   const m = useDatabaseMutations(databaseId);
@@ -47,7 +47,7 @@ export function RowProperties({ rowId, databaseId }: { rowId: string; databaseId
               />
             }
           >
-            <Plus className="size-4" /> Ajouter une propriété
+            <Plus className="size-4" /> Add property
           </PopoverTrigger>
           <PopoverContent align="start" className="w-60 gap-0 p-1">
             <TypeList

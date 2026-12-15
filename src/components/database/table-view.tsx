@@ -74,7 +74,7 @@ export function TableView({ search }: { search: string }) {
           className="absolute -top-10 left-0 z-10 flex h-8 items-center gap-2 rounded-md bg-popover px-2 text-sm shadow-md ring-1 ring-foreground/10"
           data-testid="selection-bar"
         >
-          <span className="text-primary">{selected.size} sélectionnée(s)</span>
+          <span className="text-primary">{selected.size} selected</span>
           <button
             type="button"
             className="flex items-center gap-1 rounded px-1.5 py-0.5 notion-hover"
@@ -83,13 +83,13 @@ export function TableView({ search }: { search: string }) {
               setSelected(new Set());
             }}
           >
-            <Trash2 className="size-3.5" /> Supprimer
+            <Trash2 className="size-3.5" /> Delete
           </button>
         </div>
       )}
       <div className="scrollbar-thin overflow-x-auto pb-2">
         <div style={{ minWidth: totalWidth + 140 }}>
-          {/* En-tête */}
+          {/* Header */}
           <div className="flex h-[34px] border-b text-sm text-muted-foreground">
             <div className="w-8 shrink-0" />
             {visibleProps.map((p) => (
@@ -122,7 +122,7 @@ export function TableView({ search }: { search: string }) {
                 trigger={
                   <button
                     type="button"
-                    aria-label="Ajouter une propriété"
+                    aria-label="Add property"
                     data-testid="add-property"
                     className="flex w-9 shrink-0 items-center justify-center notion-hover"
                   >
@@ -155,7 +155,7 @@ export function TableView({ search }: { search: string }) {
             </>
           )}
           <div className="flex h-8 items-center pl-8 text-xs text-faint">
-            <span className="px-2">Nombre : {rows.length}</span>
+            <span className="px-2">Count: {rows.length}</span>
           </div>
         </div>
       </div>
@@ -198,7 +198,7 @@ function NewRowButton({ properties }: { properties?: Record<string, PropertyValu
       onClick={() => mutations.addRow.mutate({ properties })}
       className="flex h-[33px] w-full items-center gap-1.5 border-b pl-9 text-sm text-faint notion-hover"
     >
-      <Plus className="size-4" /> Nouvelle page
+      <Plus className="size-4" /> New page
     </button>
   );
 }
@@ -286,7 +286,7 @@ function TableRow({
             type="button"
             {...s.attributes}
             {...s.listeners}
-            aria-label="Déplacer"
+            aria-label="Move"
             className="cursor-grab rounded text-faint hover:bg-hover"
           >
             <GripVertical className="size-4" />
@@ -298,7 +298,7 @@ function TableRow({
             checked={selected}
             onChange={() => onToggle(row.id)}
             className="size-3.5 accent-primary"
-            aria-label="Sélectionner"
+            aria-label="Selectner"
           />
         )}
       </div>

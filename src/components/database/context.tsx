@@ -23,6 +23,6 @@ export const DatabaseContext = createContext<DatabaseCtx | null>(null);
 
 export function useDb() {
   const ctx = useContext(DatabaseContext);
-  if (!ctx) throw new Error("useDb hors d'une base");
+  if (!ctx) throw new Error("useDb outside a database context");
   return ctx;
 }

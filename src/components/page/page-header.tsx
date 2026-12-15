@@ -71,7 +71,7 @@ export function PageHeader({
                 className="flex items-center gap-1 rounded px-1.5 py-1 notion-hover"
                 onClick={() => patch({ icon: randomEmoji() })}
               >
-                <Smile className="size-4" /> Ajouter une icône
+                <Smile className="size-4" /> Add icon
               </button>
             )}
             {!page.coverUrl && (
@@ -80,7 +80,7 @@ export function PageHeader({
                 className="flex items-center gap-1 rounded px-1.5 py-1 notion-hover"
                 onClick={() => patch({ coverUrl: randomCover() })}
               >
-                <ImageIcon className="size-4" /> Ajouter une couverture
+                <ImageIcon className="size-4" /> Add cover
               </button>
             )}
           </div>
@@ -130,7 +130,7 @@ function TitleInput({
       rows={1}
       value={local}
       readOnly={!editable}
-      placeholder="Sans titre"
+      placeholder="Untitled"
       data-testid="page-title"
       onFocus={() => (focused.current = true)}
       onBlur={() => {
@@ -178,7 +178,7 @@ function Cover({
               Changer de couverture
             </PopoverTrigger>
             <PopoverContent className="w-[420px]" align="end">
-              <div className="text-xs font-medium text-muted-foreground">Couleurs et dégradés</div>
+              <div className="text-xs font-medium text-muted-foreground">Colors and gradients</div>
               <div className="grid grid-cols-7 gap-1.5">
                 {Object.keys(COVERS).map((k) => (
                   <button
@@ -190,7 +190,7 @@ function Cover({
                   />
                 ))}
               </div>
-              <div className="text-xs font-medium text-muted-foreground">Lien vers une image</div>
+              <div className="text-xs font-medium text-muted-foreground">Link to an image</div>
               <form
                 className="flex gap-1.5"
                 onSubmit={(e) => {
@@ -209,7 +209,7 @@ function Cover({
                 </button>
               </form>
               <label className="cursor-pointer text-sm text-primary hover:underline">
-                Importer une image…
+                Upload an image…
                 <input
                   type="file"
                   accept="image/*"
@@ -227,7 +227,7 @@ function Cover({
             </PopoverContent>
           </Popover>
           <button type="button" className="px-2 py-1 notion-hover" onClick={() => onChange(null)}>
-            Retirer
+            Remove
           </button>
         </div>
       )}

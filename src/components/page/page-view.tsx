@@ -25,7 +25,7 @@ export function PageView({
   const { restore } = usePageMutations(workspaceId);
   const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
 
-  if (error) return <div className="p-10 text-sm text-muted-foreground">Impossible de charger la page.</div>;
+  if (error) return <div className="p-10 text-sm text-muted-foreground">Could not load page.</div>;
   if (isLoading || !detail || !sidebar) return <PageSkeleton />;
 
   const { page } = detail;
@@ -46,13 +46,13 @@ export function PageView({
             className="flex items-center justify-center gap-3 bg-[#eb5757] px-4 py-2 text-sm text-white"
             data-testid="archived-banner"
           >
-            Cette page est dans la corbeille.
+            This page is in trash.
             <button
               type="button"
               className="rounded border border-white/60 px-2 py-0.5 hover:bg-white/10"
               onClick={() => restore.mutate(pageId)}
             >
-              Restaurer la page
+              Restore page
             </button>
           </div>
         )}

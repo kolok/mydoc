@@ -1,37 +1,37 @@
 ---
 name: mydoc-auth-proconnect
 description: >-
-  Authentification mydoc avec better-auth et OIDC ProConnect (genericOAuth, JWT userinfo, callback).
-  À utiliser pour login, session, OAuth ProConnect, variables d'environnement auth ou routes /api/auth.
+  mydoc authentication with better-auth and ProConnect OIDC (genericOAuth, JWT userinfo, callback). Use for
+  login, session, ProConnect OAuth, auth env vars, or /api/auth routes.
 ---
 
 # mydoc — Auth & ProConnect
 
 ## Stack
 
-- **better-auth** : `src/lib/auth/server.ts`
-- **ProConnect** : `genericOAuth` → `signIn.social({ provider: "proconnect" })`
-- Callback : `/api/auth/callback/proconnect`
-- Userinfo ProConnect = **JWT signé** : `src/lib/auth/proconnect.ts`
+- **better-auth**: `src/lib/auth/server.ts`
+- **ProConnect**: `genericOAuth` → `signIn.social({ provider: "proconnect" })`
+- Callback: `/api/auth/callback/proconnect`
+- ProConnect userinfo = **signed JWT**: `src/lib/auth/proconnect.ts`
 
-## Configuration locale (README)
+## Local setup (README)
 
-1. Déclarer l'app sur l'espace partenaires ProConnect (intégration d'abord).
-2. Redirect : `http://localhost:3100/api/auth/callback/proconnect`
-3. Déconnexion : `http://localhost:3100/login`
-4. `.env` : `PROCONNECT_CLIENT_ID`, `PROCONNECT_CLIENT_SECRET`, `PROCONNECT_DISCOVERY_URL` (prod)
-5. `BETTER_AUTH_SECRET` : `openssl rand -base64 32`
-6. Le bouton ProConnect apparaît dès que `PROCONNECT_CLIENT_ID` est défini.
-7. Production : `ENABLE_PASSWORD_AUTH=false` pour n'autoriser que ProConnect.
+1. Register the app on the ProConnect partner portal (integration first).
+2. Redirect: `http://localhost:3100/api/auth/callback/proconnect`
+3. Logout: `http://localhost:3100/login`
+4. `.env`: `PROCONNECT_CLIENT_ID`, `PROCONNECT_CLIENT_SECRET`, `PROCONNECT_DISCOVERY_URL` (prod)
+5. `BETTER_AUTH_SECRET`: `openssl rand -base64 32`
+6. ProConnect button appears once `PROCONNECT_CLIENT_ID` is set.
+7. Production: `ENABLE_PASSWORD_AUTH=false` for ProConnect-only sign-in.
 
 ## Collaboration
 
-Le serveur Hocuspocus (`collab/server.ts`) s'authentifie avec le **cookie de session** better-auth — ne pas inventer un second mécanisme.
+The Hocuspocus server (`collab/server.ts`) authenticates with the better-auth **session cookie** — do not invent a second mechanism.
 
-## Tests E2E
+## E2E tests
 
-`pnpm test:e2e` simule ProConnect via un fournisseur OIDC mock (`oauth2-mock-server`).
+`pnpm test:e2e` mocks ProConnect with a mock OIDC provider (`oauth2-mock-server`).
 
-## Compte démo (hors ProConnect)
+## Demo account (non-ProConnect)
 
-`demo@mydoc.local` / `motdepasse123` après `pnpm db:seed`.
+`demo@mydoc.local` / `motdepasse123` after `pnpm db:seed`.

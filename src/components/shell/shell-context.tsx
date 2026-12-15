@@ -13,6 +13,6 @@ export const ShellContext = createContext<ShellState | null>(null);
 
 export function useShell() {
   const ctx = useContext(ShellContext);
-  if (!ctx) throw new Error("useShell doit être utilisé dans <AppShell>");
+  if (!ctx) throw new Error("useShell must be used within <AppShell>");
   return ctx;
 }

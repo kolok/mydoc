@@ -9,12 +9,12 @@ import { page, workspaceMember, type WorkspaceRole } from "@/lib/db/schema";
 import { roleAllows, type Access } from "@/lib/permissions";
 
 export class ForbiddenError extends Error {
-  constructor(message = "Accès refusé") {
+  constructor(message = "Access denied") {
     super(message);
   }
 }
 
-/** Session courante (mémoïsée pour la durée d'une requête). */
+/** Current session (memoized for the request lifetime). */
 export const getSession = cache(async () => {
   return auth.api.getSession({ headers: await headers() });
 });
@@ -43,7 +43,7 @@ export async function requireWorkspace(workspaceId: string, access: Access = "re
 export async function requirePage(pageId: string, access: Access = "read") {
   const user = await requireUser();
   const [p] = await db.select().from(page).where(eq(page.id, pageId));
-  if (!p) throw new ForbiddenError("Page introuvable");
+  if (!p) throw new ForbiddenError("Page not found");
   const role = await getRole(user.id, p.workspaceId);
   if (!roleAllows(role, access)) throw new ForbiddenError();
   return { user, page: p, role: role! };

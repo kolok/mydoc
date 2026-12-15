@@ -6,25 +6,25 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId("page-tree")).toBeVisible();
 });
 
-test("créer une page, écrire du contenu, le retrouver après rechargement", async ({ page }) => {
-  await newPage(page, "Compte rendu E2E");
+test("create a page, write content, find it after reload", async ({ page }) => {
+  await newPage(page, "E2E report");
   await waitEditorSynced(page);
   const editor = editorContent(page);
   await editor.click();
-  await page.keyboard.type("Premier paragraphe persistant");
+  await page.keyboard.type("First persistent paragraph");
   await page.keyboard.press("Enter");
-  await page.keyboard.type("# Un titre");
-  await expect(page.getByRole("heading", { name: "Un titre" })).toBeVisible();
-  // Laisse le serveur collab persister (debounce)
+  await page.keyboard.type("# A heading");
+  await expect(page.getByRole("heading", { name: "A heading" })).toBeVisible();
+  // Let collab server persist (debounce)
   await page.waitForTimeout(2500);
   await page.reload();
   await waitEditorSynced(page);
-  await expect(editorContent(page)).toContainText("Premier paragraphe persistant");
-  await expect(page.getByTestId("page-title")).toHaveValue("Compte rendu E2E");
-  await expect(page.getByTestId("breadcrumb")).toContainText("Compte rendu E2E");
+  await expect(editorContent(page)).toContainText("First persistent paragraph");
+  await expect(page.getByTestId("page-title")).toHaveValue("E2E report");
+  await expect(page.getByTestId("breadcrumb")).toContainText("E2E report");
 });
 
-test("slash menu : insérer une sous-page", async ({ page }) => {
+test("slash menu: insert a sub-page", async ({ page }) => {
   await newPage(page, "Parent slash");
   await waitEditorSynced(page);
   await editorContent(page).click();
@@ -35,49 +35,49 @@ test("slash menu : insérer une sous-page", async ({ page }) => {
   await expect(page.getByTestId("breadcrumb")).toContainText("Parent slash");
 });
 
-test("sous-page depuis la sidebar puis déplacement par glisser-déposer", async ({ page }) => {
-  await newPage(page, "Dossier A");
-  const parent = page.getByTestId("tree-item").filter({ hasText: "Dossier A" }).first();
+test("sub-page from sidebar then drag-and-drop move", async ({ page }) => {
+  await newPage(page, "Folder A");
+  const parent = page.getByTestId("tree-item").filter({ hasText: "Folder A" }).first();
   await parent.hover();
   await createVia(page, parent.getByTestId("tree-item-add"));
-  await page.getByTestId("page-title").fill("Enfant A1");
+  await page.getByTestId("page-title").fill("Child A1");
   await page.getByTestId("page-title").blur();
-  await expect(page.getByTestId("breadcrumb")).toContainText("Dossier A");
+  await expect(page.getByTestId("breadcrumb")).toContainText("Folder A");
 
-  await newPage(page, "Page à déplacer");
-  const src = page.getByTestId("tree-item").filter({ hasText: "Page à déplacer" }).first();
-  const target = page.getByTestId("tree-item").filter({ hasText: "Dossier A" }).first();
+  await newPage(page, "Page to move");
+  const src = page.getByTestId("tree-item").filter({ hasText: "Page to move" }).first();
+  const target = page.getByTestId("tree-item").filter({ hasText: "Folder A" }).first();
   await dragTo(page, src, target, { yRatio: 0.5 });
   await page.getByTestId("page-title").click();
-  await expect(page.getByTestId("breadcrumb")).toContainText("Dossier A", { timeout: 10_000 });
+  await expect(page.getByTestId("breadcrumb")).toContainText("Folder A", { timeout: 10_000 });
 });
 
-test("recherche ⌘K plein texte", async ({ page }) => {
+test("⌘K full-text search", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByTestId("search-input").fill("Kubernetes");
-  await expect(page.getByTestId("search-result").first()).toContainText("Migration Kubernetes");
+  await expect(page.getByTestId("search-result").first()).toContainText("Kubernetes migration");
   await page.getByTestId("search-result").first().click();
-  await expect(page.getByTestId("page-title")).toHaveValue("Migration Kubernetes");
+  await expect(page.getByTestId("page-title")).toHaveValue("Kubernetes migration");
 });
 
-test("corbeille : supprimer puis restaurer", async ({ page }) => {
-  await newPage(page, "Page éphémère");
-  const item = page.getByTestId("tree-item").filter({ hasText: "Page éphémère" }).first();
+test("trash: delete then restore", async ({ page }) => {
+  await newPage(page, "Ephemeral page");
+  const item = page.getByTestId("tree-item").filter({ hasText: "Ephemeral page" }).first();
   await item.hover();
   await item.getByRole("button", { name: "Actions" }).click();
   await page.getByTestId("menu-delete").click();
-  await expect(page.getByTestId("page-tree")).not.toContainText("Page éphémère");
+  await expect(page.getByTestId("page-tree")).not.toContainText("Ephemeral page");
   await expect(page.getByTestId("archived-banner")).toBeVisible();
 
   await page.getByTestId("trash-button").click();
-  const trashItem = page.getByTestId("trash-item").filter({ hasText: "Page éphémère" });
+  const trashItem = page.getByTestId("trash-item").filter({ hasText: "Ephemeral page" });
   await expect(trashItem).toBeVisible();
   await trashItem.getByTestId("trash-restore").click();
-  await expect(page.getByTestId("page-tree")).toContainText("Page éphémère");
+  await expect(page.getByTestId("page-tree")).toContainText("Ephemeral page");
 });
 
-test("favoris", async ({ page }) => {
-  await openPage(page, "Notes de réunion");
+test("favorites", async ({ page }) => {
+  await openPage(page, "Meeting notes");
   await page.getByTestId("favorite-toggle").click();
-  await expect(page.getByTestId("favorites")).toContainText("Notes de réunion");
+  await expect(page.getByTestId("favorites")).toContainText("Meeting notes");
 });

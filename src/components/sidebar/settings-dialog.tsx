@@ -15,7 +15,7 @@ import {
   updateWorkspace,
 } from "@/server/actions/workspaces";
 
-const ROLES = { owner: "Propriétaire", editor: "Éditeur", viewer: "Lecteur" } as const;
+const ROLES = { owner: "Owner", editor: "Editor", viewer: "Viewer" } as const;
 type Role = keyof typeof ROLES;
 
 export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -37,7 +37,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const invite = useMutation({
     mutationFn: () => inviteMember(workspaceId, email, role),
     onSuccess: (r) => {
-      toast(r.added ? "Membre ajouté" : "Invitation enregistrée : elle sera acceptée à l'inscription");
+      toast(r.added ? "Member added" : "Invitation saved: it will be accepted on sign-up");
       setEmail("");
       refresh();
     },
@@ -63,9 +63,9 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl sm:max-w-2xl">
-        <DialogTitle>Paramètres de l&apos;espace de travail</DialogTitle>
+        <DialogTitle>Workspace settings</DialogTitle>
         <section className="space-y-2">
-          <h3 className="border-b pb-1 text-sm font-medium">Espace</h3>
+          <h3 className="border-b pb-1 text-sm font-medium">Workspace</h3>
           <div className="flex gap-2">
             <input
               defaultValue={ws?.icon ?? ""}
@@ -84,7 +84,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           </div>
         </section>
         <section className="space-y-2">
-          <h3 className="border-b pb-1 text-sm font-medium">Membres</h3>
+          <h3 className="border-b pb-1 text-sm font-medium">Members</h3>
           {isAdmin && (
             <form
               className="flex gap-2"
@@ -98,12 +98,12 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="E-mail à inviter"
+                placeholder="Email to invite"
                 className="h-8 flex-1 rounded-md border border-input bg-muted px-2 text-sm"
               />
               <RoleSelect value={role} onChange={setRole} />
               <button type="submit" className="h-8 rounded-md bg-primary px-3 text-sm text-primary-foreground">
-                Inviter
+                Invite
               </button>
             </form>
           )}
@@ -124,7 +124,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                       type="button"
                       onClick={() => remove.mutate(m.id)}
                       className="rounded p-1 notion-hover"
-                      title="Retirer"
+                      title="Remove"
                     >
                       <X className="size-4" />
                     </button>

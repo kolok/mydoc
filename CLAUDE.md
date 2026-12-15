@@ -1,42 +1,44 @@
-# mydoc — instructions pour l'agent
+# mydoc — agent instructions
 
-Clone de Notion : pages imbriquées, éditeur par blocs collaboratif, bases de données dont chaque ligne est une page.
-Lire aussi `AGENTS.md` (règles Next.js 16 : la doc de la version installée est dans `node_modules/next/dist/docs/`).
-Skills projet par techno : `.claude/skills/` (point d'entrée `mydoc-overview`).
+**Language:** The project is written entirely in **English** — UI copy, errors, seed data, code comments, tests, and agent docs. Do not introduce French user-facing text unless explicitly requested.
 
-## Stack (ne pas réinventer)
-- Next.js 16 App Router (`cacheComponents` désactivé volontairement : app 100 % authentifiée), `src/proxy.ts` (ex-middleware).
-- Auth : better-auth (`src/lib/auth/server.ts`) + ProConnect via `genericOAuth` → `signIn.social({ provider: "proconnect" })`,
-  callback `/api/auth/callback/proconnect`. Le userinfo ProConnect est un **JWT signé** : `src/lib/auth/proconnect.ts`.
-- Éditeur : BlockNote 0.57 (`@blocknote/mantine`), collaboration Yjs via `CollaborationExtension` de `@blocknote/core/yjs`.
-  Blocs custom dans `src/components/editor/blocks.tsx`. **Jamais d'éditeur maison.**
-- Temps réel : serveur Hocuspocus séparé `collab/server.ts` (auth par cookie better-auth, persistance `page_doc`).
-- UI : shadcn/ui en **Base UI** (pas Radix) → composition via `render={<button/>}`, pas `asChild`.
-  Trigger non-`<button>` ⇒ `nativeButton={false}`. `DropdownMenuLabel` doit être dans un `DropdownMenuGroup`.
-- Données : Drizzle + Postgres. Tables bas niveau dans `src/lib/db/schema.ts`.
-- Tables/DnD : TanStack Table n'est pas nécessaire pour l'instant ; DnD = dnd-kit ; ordre = `fractional-indexing` (`src/lib/ordering.ts`).
+Notion-style clone: nested pages, collaborative block editor, databases where each row is a page.
+Also read `AGENTS.md` (Next.js 16 rules: installed docs live in `node_modules/next/dist/docs/`).
+Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
+
+## Stack (do not reinvent)
+- Next.js 16 App Router (`cacheComponents` intentionally off: fully authenticated app), `src/proxy.ts` (formerly middleware).
+- Auth: better-auth (`src/lib/auth/server.ts`) + ProConnect via `genericOAuth` → `signIn.social({ provider: "proconnect" })`,
+  callback `/api/auth/callback/proconnect`. ProConnect userinfo is a **signed JWT**: `src/lib/auth/proconnect.ts`.
+- Editor: BlockNote 0.57 (`@blocknote/mantine`), Yjs collaboration via `CollaborationExtension` from `@blocknote/core/yjs`.
+  Custom blocks in `src/components/editor/blocks.tsx`. **Never build a custom editor.**
+- Realtime: separate Hocuspocus server `collab/server.ts` (better-auth cookie auth, `page_doc` persistence).
+- UI: shadcn/ui on **Base UI** (not Radix) → compose with `render={<button/>}`, not `asChild`.
+  Non-`<button>` trigger ⇒ `nativeButton={false}`. `DropdownMenuLabel` must be inside a `DropdownMenuGroup`.
+- Data: Drizzle + Postgres. Low-level tables in `src/lib/db/schema.ts`.
+- Tables/DnD: TanStack Table not required for now; DnD = dnd-kit; ordering = `fractional-indexing` (`src/lib/ordering.ts`).
 
 ## Architecture
-- `src/lib/database-engine/` : logique **pure** des bases (filtres, tris, groupes, conversions). Tout ajout ici = test unitaire.
-- `src/server/actions/*.ts` : server actions (`"use server"`). Chaque action valide avec zod et appelle la DAL
-  (`src/server/dal.ts` : `requireUser/requireWorkspace/requirePage`). N'exporter **que** des fonctions appelables par le client :
-  un helper interne exporté depuis un fichier `"use server"` devient un endpoint public → le mettre dans `src/server/*.ts`.
-- Client : React Query (`src/hooks/queries.ts`, `src/hooks/use-database.ts`) avec mises à jour optimistes.
-- Une ligne de base = une `page` avec `parentKind = "database"` ; valeurs dans `page.properties[propertyId]`.
+- `src/lib/database-engine/`: **pure** database logic (filters, sorts, groups, coercion). Every addition here needs a unit test.
+- `src/server/actions/*.ts`: server actions (`"use server"`). Each action validates with zod and calls the DAL
+  (`src/server/dal.ts`: `requireUser` / `requireWorkspace` / `requirePage`). Export **only** client-callable functions:
+  an internal helper exported from a `"use server"` file becomes a public endpoint → put it in `src/server/*.ts`.
+- Client: React Query (`src/hooks/queries.ts`, `src/hooks/use-database.ts`) with optimistic updates.
+- A database row = a `page` with `parentKind = "database"`; values in `page.properties[propertyId]`.
 
-## Commandes
-| But | Commande |
+## Commands
+| Purpose | Command |
 |---|---|
 | Postgres dev (5442) + test (5443) | `pnpm db:up` |
-| Migrations | `pnpm db:generate` (après modif du schéma) puis `pnpm db:migrate` |
-| Données de démo | `pnpm db:seed` → `demo@mydoc.local` / `motdepasse123` |
+| Migrations | `pnpm db:generate` (after schema change) then `pnpm db:migrate` |
+| Demo data | `pnpm db:seed` → `demo@mydoc.local` / `motdepasse123` |
 | Dev (web :3100 + collab :3101) | `pnpm dev` |
-| Vérification rapide | `pnpm verify` (typecheck + lint + vitest) |
-| E2E (base, ports 3200/3201 et ProConnect simulés) | `pnpm test:e2e` |
+| Quick check | `pnpm verify` (typecheck + lint + vitest) |
+| E2E (dedicated DB, ports 3200/3201, mocked ProConnect) | `pnpm test:e2e` |
 
-## Harnais
-- Hook `PostToolUse` : prettier + eslint --fix sur chaque fichier édité ; erreurs ESLint renvoyées à l'agent.
-- Hook `Stop` : `pnpm verify` doit être vert avant de rendre la main.
-- Toute nouvelle fonctionnalité visible ⇒ un scénario Playwright dans `tests/e2e/` (utiliser les `data-testid`
-  et `tests/e2e/helpers.ts`, notamment `createVia` qui attend la navigation et `dragTo` pour dnd-kit).
-- Avant de déclarer une tâche UI terminée : lancer `pnpm test:e2e`.
+## Agent harness
+- `PostToolUse` hook: prettier + eslint --fix on each edited file; ESLint errors are returned to the agent.
+- `Stop` hook: `pnpm verify` must pass before handing back.
+- Any new visible feature ⇒ a Playwright scenario in `tests/e2e/` (use `data-testid` values and
+  `tests/e2e/helpers.ts`, especially `createVia` for navigation and `dragTo` for dnd-kit).
+- Before marking UI work done: run `pnpm test:e2e`.

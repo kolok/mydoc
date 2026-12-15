@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { OPTION_COLORS, type OptionColor, type PropertyDef, type SelectOption } from "@/lib/database-engine";
 import { cn } from "@/lib/utils";
 
-/** Sélecteur d'options (select / multi-select / statut) avec création et édition d'options. */
+/** Option picker (select / multi-select / status) with option create and edit. */
 export function OptionPicker({
   prop,
   value,
@@ -71,15 +71,13 @@ export function OptionPicker({
             }
             if (e.key === "Backspace" && !q && value.length) toggle(value[value.length - 1]);
           }}
-          placeholder={value.length ? "" : "Rechercher ou créer une option"}
+          placeholder={value.length ? "" : "Search or create an option"}
           className="min-w-[60px] flex-1 bg-transparent text-sm outline-none"
           data-testid="option-input"
         />
       </div>
       <div className="max-h-[280px] overflow-y-auto p-1">
-        <div className="px-2 py-1 text-xs text-muted-foreground">
-          Sélectionnez une option{canEdit ? " ou créez-en une" : ""}
-        </div>
+        <div className="px-2 py-1 text-xs text-muted-foreground">Select an option{canEdit ? " or create one" : ""}</div>
         {filtered.map((o) => (
           <div
             key={o.id}
@@ -112,7 +110,7 @@ export function OptionPicker({
             className="flex h-7 w-full items-center gap-2 rounded px-2 text-sm notion-hover"
             data-testid="option-create"
           >
-            Créer <OptionPill name={q.trim()} color="default" />
+            Create <OptionPill name={q.trim()} color="default" />
           </button>
         )}
       </div>
@@ -158,9 +156,9 @@ function OptionEditor({
           onClick={onDelete}
           className="flex h-7 items-center gap-2 rounded px-2 text-sm notion-hover"
         >
-          <Trash2 className="size-4 text-muted-foreground" /> Supprimer
+          <Trash2 className="size-4 text-muted-foreground" /> Delete
         </button>
-        <div className="px-2 pt-1 text-xs text-muted-foreground">Couleurs</div>
+        <div className="px-2 pt-1 text-xs text-muted-foreground">Colors</div>
         {OPTION_COLORS.map((c: OptionColor) => (
           <button
             key={c}

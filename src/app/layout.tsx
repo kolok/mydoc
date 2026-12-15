@@ -7,7 +7,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "mydoc",
-  description: "Documentation orientée base de données",
+  description: "Database-oriented documentation",
 };
 
 export const viewport: Viewport = {

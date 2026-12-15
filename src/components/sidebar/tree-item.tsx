@@ -56,7 +56,7 @@ export function TreeItem(props: Props) {
         {dropHere === "after" && <div className="absolute right-1 -bottom-px left-2 h-0.5 rounded bg-primary" />}
         <button
           type="button"
-          aria-label={isOpen ? "Replier" : "Déplier"}
+          aria-label={isOpen ? "Collapse" : "Expand"}
           onClick={(e) => {
             e.preventDefault();
             onToggle(page.id);
@@ -100,7 +100,7 @@ export function TreeItem(props: Props) {
             {page.kind !== "database" && (
               <button
                 type="button"
-                aria-label="Ajouter une sous-page"
+                aria-label="Add sub-page"
                 data-testid="tree-item-add"
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => {
@@ -122,7 +122,7 @@ export function TreeItem(props: Props) {
               className="flex h-[30px] items-center text-sm text-faint"
               style={{ paddingLeft: 4 + (depth + 1) * 12 + 28 }}
             >
-              Aucune page à l&apos;intérieur
+              No pages inside
             </div>
           )}
           {kids.map((c) => (

@@ -1,8 +1,8 @@
 /**
- * Serveur de collaboration temps réel (Hocuspocus / Yjs).
- * - Authentifie chaque connexion avec la session better-auth (cookie envoyé au handshake WebSocket).
- * - Vérifie le rôle dans l'espace de travail de la page (viewer → lecture seule).
- * - Persiste l'état Yjs dans `page_doc` + texte brut pour la recherche.
+ * Real-time collaboration server (Hocuspocus / Yjs).
+ * - Authenticates each connection with the better-auth session (cookie on WebSocket handshake).
+ * - Checks workspace role for the page (viewer → read-only).
+ * - Persists Yjs state in `page_doc` + plaintext for search.
  */
 import "dotenv/config";
 import { Database } from "@hocuspocus/extension-database";
@@ -35,18 +35,18 @@ export function createCollabServer() {
     maxDebounce: 8000,
     async onAuthenticate({ requestHeaders, documentName, connectionConfig }) {
       const origin = requestHeaders.get("origin");
-      if (origin && !allowedOrigins.includes(origin)) throw new Error("Origine refusée");
+      if (origin && !allowedOrigins.includes(origin)) throw new Error("Origin denied");
       const pageId = pageIdFromDocumentName(documentName);
-      if (!pageId) throw new Error("Document inconnu");
+      if (!pageId) throw new Error("Unknown document");
       const session = await auth.api.getSession({ headers: requestHeaders });
-      if (!session) throw new Error("Non authentifié");
+      if (!session) throw new Error("Unauthenticated");
       const [p] = await db.select({ workspaceId: page.workspaceId }).from(page).where(eq(page.id, pageId));
-      if (!p) throw new Error("Page introuvable");
+      if (!p) throw new Error("Page not found");
       const [m] = await db
         .select({ role: workspaceMember.role })
         .from(workspaceMember)
         .where(and(eq(workspaceMember.workspaceId, p.workspaceId), eq(workspaceMember.userId, session.user.id)));
-      if (!roleAllows(m?.role, "read")) throw new Error("Accès refusé");
+      if (!roleAllows(m?.role, "read")) throw new Error("Access denied");
       if (!roleAllows(m?.role, "edit")) connectionConfig.readOnly = true;
       return { userId: session.user.id, userName: session.user.name, pageId };
     },
@@ -79,5 +79,5 @@ export function createCollabServer() {
 
 const server = createCollabServer();
 server.listen().then(() => {
-  console.log(`[collab] Hocuspocus prêt sur ws://localhost:${port}`);
+  console.log(`[collab] Hocuspocus ready on ws://localhost:${port}`);
 });

@@ -21,14 +21,14 @@ export function OptionPill({
 }
 
 export const COLOR_LABELS: Record<OptionColor, string> = {
-  default: "Par défaut",
-  gray: "Gris",
-  brown: "Marron",
+  default: "Default",
+  gray: "Gray",
+  brown: "Brown",
   orange: "Orange",
-  yellow: "Jaune",
-  green: "Vert",
-  blue: "Bleu",
-  purple: "Violet",
-  pink: "Rose",
-  red: "Rouge",
+  yellow: "Yellow",
+  green: "Green",
+  blue: "Blue",
+  purple: "Purple",
+  pink: "Pink",
+  red: "Red",
 };

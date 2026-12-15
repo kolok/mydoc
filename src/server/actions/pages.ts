@@ -19,7 +19,7 @@ import { createDatabaseSchema } from "../database-schema";
 
 export type SidebarPage = Pick<Page, "id" | "parentId" | "parentKind" | "kind" | "title" | "icon" | "position">;
 
-/** Données de la sidebar : espaces de l'utilisateur, arbre de pages, favoris. */
+/** Sidebar data: user workspaces, page tree, favorites. */
 export async function getSidebar(workspaceId: string) {
   const { user, role } = await requireWorkspace(workspaceId);
   const [workspaces, pages, favs] = await Promise.all([
@@ -85,7 +85,7 @@ const createSchema = z.object({
   kind: z.enum(["page", "database"]).default("page"),
   title: z.string().max(500).optional(),
   icon: z.string().max(32).nullish(),
-  /** Insérer après cette page sœur (sinon en dernier). */
+  /** Insert after this sibling page (otherwise last). */
   afterId: z.uuid().nullish(),
 });
 
@@ -156,7 +156,7 @@ export async function updatePage(pageId: string, patch: z.input<typeof updateSch
   return updated;
 }
 
-/** Déplace une page (réordonnancement ou changement de parent). Refuse les cycles. */
+/** Moves a page (reorder or parent change). Rejects cycles. */
 export async function movePage(
   pageId: string,
   target: { parentId: string | null; beforeId?: string | null; afterId?: string | null },
@@ -167,7 +167,7 @@ export async function movePage(
     const { page: parent } = await requirePage(target.parentId, "edit");
     if (parent.workspaceId !== p.workspaceId) throw new ForbiddenError();
     const sub = await subtreeIds(pageId);
-    if (sub.includes(target.parentId)) throw new Error("Impossible de déplacer une page dans elle-même");
+    if (sub.includes(target.parentId)) throw new Error("Cannot move a page into itself");
     parentKind = parent.kind === "database" ? "database" : "page";
   }
   const siblings = await db
@@ -210,12 +210,12 @@ export async function archivePage(pageId: string) {
 export async function restorePage(pageId: string) {
   const { page: p } = await requirePage(pageId, "edit");
   const ids = await subtreeIds(pageId);
-  // Restaure la page et les descendants archivés en même temps qu'elle.
+  // Restores the page and descendants archived at the same time.
   await db
     .update(page)
     .set({ archivedAt: null })
     .where(and(inArray(page.id, ids), p.archivedAt ? eq(page.archivedAt, p.archivedAt) : sql`true`));
-  // Si le parent est toujours à la corbeille, on remonte la page à la racine.
+  // If the parent is still in trash, move the page to the root.
   if (p.parentId) {
     const [parent] = await db.select({ archivedAt: page.archivedAt }).from(page).where(eq(page.id, p.parentId));
     if (!parent || parent.archivedAt) {
@@ -232,7 +232,7 @@ export async function deletePagePermanently(pageId: string) {
 
 export async function getTrash(workspaceId: string) {
   await requireWorkspace(workspaceId);
-  // Seules les racines archivées (dont le parent n'est pas lui-même archivé au même moment).
+  // Only archived roots (parent not archived at the same time).
   return db.execute<{
     id: string;
     title: string;
@@ -354,7 +354,7 @@ export async function duplicatePage(pageId: string) {
   return copy;
 }
 
-/** Recherche plein texte (titre + contenu) dans l'espace de travail. */
+/** Full-text search (title + content) in the workspace. */
 export async function searchPages(workspaceId: string, query: string) {
   await requireWorkspace(workspaceId);
   const q = query.trim();
@@ -384,7 +384,7 @@ export async function searchPages(workspaceId: string, query: string) {
   return [...rows];
 }
 
-/** Page d'accueil : première page racine du premier espace de l'utilisateur. */
+/** Home page: first root page of the user's first workspace. */
 export async function getHomeTarget() {
   const user = await requireUser();
   const [m] = await db

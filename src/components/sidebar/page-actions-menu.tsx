@@ -29,29 +29,29 @@ export function PageActionsMenu({ pageId, trigger }: { pageId: string; trigger: 
         <DropdownMenuContent className="w-60" align="start">
           <DropdownMenuItem onClick={() => m.favorite.mutate(pageId)}>
             {isFav ? <StarOff /> : <Star />}
-            {isFav ? "Retirer des favoris" : "Ajouter aux favoris"}
+            {isFav ? "Remove from favorites" : "Add to favorites"}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {
               navigator.clipboard.writeText(url);
-              toast("Lien copié");
+              toast("Link copied");
             }}
           >
-            <LinkIcon /> Copier le lien
+            <LinkIcon /> Copy link
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => m.duplicate.mutate(pageId)}>
-            <Copy /> Dupliquer
+            <Copy /> Duplicate
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTimeout(() => setRenaming(true), 50)}>
-            <PencilLine /> Renommer
+            <PencilLine /> Rename
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => window.open(url, "_blank")}>
-            <ExternalLink /> Ouvrir dans un nouvel onglet
+            <ExternalLink /> Open in new tab
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={() => m.archive.mutate(pageId)} data-testid="menu-delete">
-            <Trash2 /> Mettre à la corbeille
+            <Trash2 /> Move to trash
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -66,7 +66,7 @@ export function PageActionsMenu({ pageId, trigger }: { pageId: string; trigger: 
             <input
               autoFocus
               defaultValue={page?.title ?? ""}
-              placeholder="Sans titre"
+              placeholder="Untitled"
               className="h-7 w-full rounded border border-input bg-muted px-2 text-sm outline-none"
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === "Escape") {

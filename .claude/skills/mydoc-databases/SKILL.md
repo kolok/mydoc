@@ -1,45 +1,44 @@
 ---
 name: mydoc-databases
 description: >-
-  Bases de données style Notion dans mydoc : Drizzle/Postgres, database-engine, propriétés de page,
-  vues tableau/Kanban/liste/galerie/calendrier, filtres, tris, dnd-kit. À utiliser pour schéma DB,
-  colonnes, cellules ou logique de vue.
+  Notion-style databases in mydoc: Drizzle/Postgres, database-engine, page properties, table/Kanban/list/gallery/calendar
+  views, filters, sorts, dnd-kit. Use for DB schema, columns, cells, or view logic.
 ---
 
-# mydoc — Bases de données & données
+# mydoc — Databases & data
 
-## Modèle
+## Model
 
-- Schéma Drizzle : `src/lib/db/schema.ts`
-- Une **ligne** de base = une `page` avec `parentKind = "database"`
-- Valeurs : `page.properties[propertyId]`
-- 13 types de propriétés (select, statut, date, personne, relation, …) — README
+- Drizzle schema: `src/lib/db/schema.ts`
+- A database **row** = a `page` with `parentKind = "database"`
+- Values: `page.properties[propertyId]`
+- 13 property types (select, status, date, person, relation, …) — see README
 
-## Logique pure (obligatoire pour les algorithmes)
+## Pure logic (required for algorithms)
 
-- Moteur : `src/lib/database-engine/` (filtres, tris, groupes, conversions)
-- **Tout ajout ici = test unitaire** (vitest)
+- Engine: `src/lib/database-engine/` (filters, sorts, groups, coercion)
+- **Every addition here = unit test** (vitest)
 
-## UI & état client
+## UI & client state
 
-- Vues : `src/components/database/` (tableau, Kanban, liste, galerie, calendrier)
-- Hooks : `src/hooks/use-database.ts`, `src/hooks/queries.ts` (mutations optimistes)
+- Views: `src/components/database/` (table, Kanban, list, gallery, calendar)
+- Hooks: `src/hooks/use-database.ts`, `src/hooks/queries.ts` (optimistic mutations)
 
-## Ordre & glisser-déposer
+## Ordering & drag-and-drop
 
-- DnD : **dnd-kit** (`@dnd-kit/core`, sortable)
-- Ordre : **fractional-indexing** via `src/lib/ordering.ts`
-- TanStack Table : présent en dépendance mais pas requis pour l'instant
+- DnD: **dnd-kit** (`@dnd-kit/core`, sortable)
+- Order: **fractional-indexing** via `src/lib/ordering.ts`
+- TanStack Table: in dependencies but not required for now
 
 ## Postgres & migrations
 
 ```bash
 pnpm db:up              # dev 5442, test 5443
-pnpm db:generate        # après modif schema
+pnpm db:generate        # after schema change
 pnpm db:migrate
 pnpm db:seed
 ```
 
 ## Sidebar & pages
 
-Arbre de pages, favoris, corbeille, espaces de travail — composants sous `src/components/sidebar/`, ordre DnD dans l'arbre.
+Page tree, favorites, trash, workspaces — components under `src/components/sidebar/`, tree DnD ordering.

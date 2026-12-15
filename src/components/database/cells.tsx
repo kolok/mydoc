@@ -1,6 +1,6 @@
 "use client";
 import { format, parseISO } from "date-fns";
-import { fr } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { Check, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { OptionPill } from "@/components/common/option-pill";
@@ -25,20 +25,20 @@ const READONLY_TYPES = new Set(["created_time", "last_edited_time"]);
 
 export function formatNumber(v: number, fmt?: string) {
   if (fmt === "percent") return `${v} %`;
-  if (fmt === "euro") return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(v);
+  if (fmt === "euro") return new Intl.NumberFormat("en-US", { style: "currency", currency: "EUR" }).format(v);
   if (fmt === "dollar") return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(v);
-  return new Intl.NumberFormat("fr-FR").format(v);
+  return new Intl.NumberFormat("en-US").format(v);
 }
 
 function fmtDate(iso: string, withTime = false) {
   try {
-    return format(parseISO(iso), withTime ? "d MMM yyyy HH:mm" : "d MMM yyyy", { locale: fr });
+    return format(parseISO(iso), withTime ? "d MMM yyyy HH:mm" : "d MMM yyyy", { locale: enUS });
   } catch {
     return iso;
   }
 }
 
-/** Rendu en lecture d'une valeur de propriété. */
+/** Read-only display of a property value. */
 export function CellDisplay({
   prop,
   row,
@@ -166,7 +166,7 @@ function RelationDisplay({ prop, ids }: { prop: PropertyDef; ids: string[] }) {
 }
 
 /**
- * Cellule éditable. `variant="table"` : cellule de tableau ; `"panel"` : ligne du panneau de propriétés d'une page.
+ * Editable cell. `variant="table"`: table cell; `"panel"`: property panel row.
  */
 export function PropertyCell({
   prop,
@@ -283,7 +283,7 @@ export function PropertyCell({
           }}
           className="absolute top-1/2 right-1 hidden -translate-y-1/2 items-center gap-1 rounded border bg-background px-1.5 py-0.5 text-xs font-medium text-muted-foreground shadow-sm group-hover/row:flex hover:bg-secondary"
         >
-          <Maximize2 className="size-3" /> OUVRIR
+          <Maximize2 className="size-3" /> OPEN
         </button>
       )}
     </div>
@@ -366,7 +366,7 @@ function DateEditor({
       </div>
       <Calendar
         mode="single"
-        locale={fr}
+        locale={enUS}
         selected={selected}
         defaultMonth={selected}
         onSelect={(d) => onChange(d ? { start: format(d, "yyyy-MM-dd") } : null)}
@@ -377,7 +377,7 @@ function DateEditor({
           onClick={() => onChange(null)}
           className="mt-1 h-7 w-full rounded px-2 text-left text-sm notion-hover"
         >
-          Effacer
+          Clear
         </button>
       )}
     </div>
@@ -397,9 +397,7 @@ function RelationEditor({
   const [q, setQ] = useState("");
   if (!prop.config.relationDatabaseId)
     return (
-      <div className="p-2 text-sm text-muted-foreground">
-        Choisissez d&apos;abord une base cible dans le menu de la propriété.
-      </div>
+      <div className="p-2 text-sm text-muted-foreground">Choose a target database in the property menu first.</div>
     );
   const rows = (data?.rows ?? []).filter((r) => pageTitle(r.title).toLowerCase().includes(q.toLowerCase()));
   return (
@@ -408,7 +406,7 @@ function RelationEditor({
         autoFocus
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Rechercher une page…"
+        placeholder="Search a page…"
         className="mb-1 h-7 w-full rounded border border-input bg-muted px-2 text-sm outline-none"
       />
       <div className="max-h-64 overflow-y-auto">

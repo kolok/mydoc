@@ -14,7 +14,7 @@ export async function createWorkspace(name: string) {
   await db.insert(workspaceMember).values({ workspaceId: ws.id, userId: u.id, role: "owner" });
   await db
     .insert(page)
-    .values({ workspaceId: ws.id, title: "Accueil", icon: "🏠", position: positionAfter(null), createdBy: u.id });
+    .values({ workspaceId: ws.id, title: "Home", icon: "🏠", position: positionAfter(null), createdBy: u.id });
   return ws;
 }
 
@@ -41,7 +41,7 @@ export async function getMembers(workspaceId: string) {
 
 const roleSchema = z.enum(["owner", "editor", "viewer"]);
 
-/** Ajoute directement un utilisateur existant, sinon crée une invitation acceptée à l'inscription. */
+/** Adds an existing user directly, otherwise creates an invitation accepted on sign-up. */
 export async function inviteMember(workspaceId: string, email: string, role: "owner" | "editor" | "viewer" = "editor") {
   const e = z.email().parse(email).toLowerCase();
   const r = roleSchema.parse(role);
@@ -66,7 +66,7 @@ export async function updateMemberRole(workspaceId: string, userId: string, role
 
 export async function removeMember(workspaceId: string, userId: string) {
   const { user: me } = await requireWorkspace(workspaceId, "admin");
-  if (me.id === userId) throw new Error("Vous ne pouvez pas vous retirer vous-même");
+  if (me.id === userId) throw new Error("You cannot remove yourself");
   await db
     .delete(workspaceMember)
     .where(and(eq(workspaceMember.workspaceId, workspaceId), eq(workspaceMember.userId, userId)));

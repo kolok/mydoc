@@ -35,10 +35,10 @@ export function usePageDetail(pageId: string) {
 }
 
 function onError(e: unknown) {
-  toast.error(e instanceof Error ? e.message : "Une erreur est survenue");
+  toast.error(e instanceof Error ? e.message : "An error occurred");
 }
 
-/** Toutes les mutations de pages, avec mise à jour optimiste de la sidebar et de la page. */
+/** All page mutations with optimistic sidebar and page updates. */
 export function usePageMutations(workspaceId: string) {
   const qc = useQueryClient();
   const router = useRouter();
@@ -107,8 +107,8 @@ export function usePageMutations(workspaceId: string) {
       );
     },
     onSuccess: (_r, id) => {
-      toast("Page déplacée dans la corbeille", {
-        action: { label: "Annuler", onClick: () => restore.mutate(id) },
+      toast("Page moved to trash", {
+        action: { label: "Undo", onClick: () => restore.mutate(id) },
       });
       qc.invalidateQueries({ queryKey: qk.page(id) });
       qc.invalidateQueries({ queryKey: qk.trash(workspaceId) });

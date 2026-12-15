@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { CellDisplay } from "./cells";
 import { useDb } from "./context";
 
-/** Contenu d'une carte (board, galerie, calendrier) : titre + propriétés visibles non vides. */
+/** Card content (board, gallery, calendar): title + visible non-empty properties. */
 export function CardBody({ row, compact = false, exclude }: { row: Row; compact?: boolean; exclude?: string }) {
   const { visibleProps, data } = useDb();
   const props = visibleProps.filter(

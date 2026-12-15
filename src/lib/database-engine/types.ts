@@ -56,7 +56,7 @@ export interface PropertyDef {
   config: PropertyConfig;
 }
 
-/** Ligne de base de données telle que vue par le moteur. */
+/** Database row as seen by the engine. */
 export interface Row {
   id: string;
   title: string;

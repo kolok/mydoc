@@ -2,7 +2,7 @@ import * as Y from "yjs";
 
 export const FRAGMENT_NAME = "document-store";
 
-/** Extrait le texte brut d'un document BlockNote (Y.XmlFragment) pour l'indexation plein texte. */
+/** Extracts plain text from a BlockNote document (Y.XmlFragment) for full-text indexing. */
 export function yDocToPlaintext(doc: Y.Doc, fragmentName = FRAGMENT_NAME): string {
   const fragment = doc.getXmlFragment(fragmentName);
   const lines: string[] = [];

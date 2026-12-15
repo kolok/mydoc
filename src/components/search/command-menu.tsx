@@ -26,7 +26,7 @@ function useDebounced<T>(value: T, ms: number) {
   return v;
 }
 
-/** Met en évidence les extraits renvoyés par ts_headline (<<…>>). */
+/** Highlights snippets returned by ts_headline (<<…>>). */
 function Snippet({ text }: { text: string }) {
   const parts = text.split(/(<<.*?>>)/g);
   return (
@@ -63,18 +63,13 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
   };
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title="Rechercher" className="sm:max-w-xl">
+    <CommandDialog open={open} onOpenChange={onOpenChange} title="Search" className="sm:max-w-xl">
       <Command shouldFilter={false}>
-        <CommandInput
-          value={q}
-          onValueChange={setQ}
-          placeholder="Rechercher ou aller à une page…"
-          data-testid="search-input"
-        />
+        <CommandInput value={q} onValueChange={setQ} placeholder="Search or go to a page…" data-testid="search-input" />
         <CommandList className="max-h-[420px]">
-          <CommandEmpty>{isFetching ? "Recherche…" : "Aucun résultat"}</CommandEmpty>
+          <CommandEmpty>{isFetching ? "Searching…" : "No results"}</CommandEmpty>
           {data.length > 0 && (
-            <CommandGroup heading={dq ? "Meilleurs résultats" : "Récents"}>
+            <CommandGroup heading={dq ? "Best matches" : "Recent"}>
               {data.map((p) => (
                 <CommandItem key={p.id} value={p.id} onSelect={() => go(p.id)} data-testid="search-result">
                   <PageIcon icon={p.icon} kind={p.kind} size={18} />
@@ -96,7 +91,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
               }}
             >
               <FilePlus className="size-4" />
-              {q ? `Nouvelle page « ${q} »` : "Nouvelle page"}
+              {q ? `New page « ${q} »` : "New page"}
             </CommandItem>
           </CommandGroup>
         </CommandList>

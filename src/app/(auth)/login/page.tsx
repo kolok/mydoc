@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 
 export default async function LoginPage() {
-  // Lit la configuration à l'exécution (ProConnect activé ou non), pas au build.
+  // Reads runtime config (ProConnect on or off), not at build time.
   await connection();
   const proconnect = Boolean(process.env.PROCONNECT_CLIENT_ID);
   const password = process.env.ENABLE_PASSWORD_AUTH !== "false";
@@ -12,8 +12,8 @@ export default async function LoginPage() {
       <div className="w-full max-w-[320px] py-24">
         <div className="mb-6 text-center">
           <div className="mb-4 text-5xl">📓</div>
-          <h1 className="text-2xl font-semibold tracking-tight">Bienvenue sur mydoc</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Connectez-vous à votre espace de travail</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Welcome to mydoc</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Sign in to your workspace</p>
         </div>
         <Suspense>
           <LoginForm proconnect={proconnect} password={password} />

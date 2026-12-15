@@ -21,7 +21,7 @@ export function LoginForm({ proconnect, password }: { proconnect: boolean; passw
         : await signUp.email({ email: form.email, password: form.password, name: form.name || form.email });
     setLoading(false);
     if (res.error) {
-      toast.error(res.error.message ?? "Échec de la connexion");
+      toast.error(res.error.message ?? "Sign-in failed");
       return;
     }
     router.replace(next);
@@ -39,7 +39,7 @@ export function LoginForm({ proconnect, password }: { proconnect: boolean; passw
           >
             <ProConnectLogo />
             <span>
-              S&apos;identifier avec <strong>ProConnect</strong>
+              Sign in with <strong>ProConnect</strong>
             </span>
           </button>
           <a
@@ -48,13 +48,13 @@ export function LoginForm({ proconnect, password }: { proconnect: boolean; passw
             rel="noreferrer"
             className="block text-center text-xs text-[#000091] underline-offset-2 hover:underline"
           >
-            Qu&apos;est-ce que ProConnect ?
+            What is ProConnect?
           </a>
         </div>
       )}
       {proconnect && password && (
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <div className="h-px flex-1 bg-border" /> ou <div className="h-px flex-1 bg-border" />
+          <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
         </div>
       )}
       {password && (
@@ -70,7 +70,7 @@ export function LoginForm({ proconnect, password }: { proconnect: boolean; passw
             autoComplete="email"
           />
           <Field
-            label="Mot de passe"
+            label="Password"
             type="password"
             value={form.password}
             onChange={(v) => setForm({ ...form, password: v })}
@@ -81,16 +81,16 @@ export function LoginForm({ proconnect, password }: { proconnect: boolean; passw
             disabled={loading}
             className="mt-2 h-9 w-full rounded-md bg-primary text-sm font-medium text-primary-foreground transition hover:bg-[#0077d4] disabled:opacity-60"
           >
-            {mode === "signin" ? "Continuer" : "Créer un compte"}
+            {mode === "signin" ? "Continue" : "Create account"}
           </button>
           <p className="pt-2 text-center text-xs text-muted-foreground">
-            {mode === "signin" ? "Pas encore de compte ? " : "Déjà inscrit ? "}
+            {mode === "signin" ? "No account yet? " : "Already registered? "}
             <button
               type="button"
               className="text-foreground underline underline-offset-2"
               onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
             >
-              {mode === "signin" ? "S'inscrire" : "Se connecter"}
+              {mode === "signin" ? "Sign up" : "Sign in"}
             </button>
           </p>
         </form>

@@ -5,7 +5,7 @@ export async function openPage(page: Page, title: string) {
   await expect(page.getByTestId("page-title")).toHaveValue(title);
 }
 
-/** Clique sur un élément qui crée une page puis attend d'être sur la nouvelle page. */
+/** Clicks an element that creates a page, then waits for navigation. */
 export async function createVia(page: Page, trigger: Locator) {
   const before = page.url();
   await trigger.click({ force: true });
@@ -30,7 +30,7 @@ export async function waitEditorSynced(page: Page) {
   await expect(page.getByTestId("editor")).toHaveAttribute("data-synced", "true");
 }
 
-/** Glisser-déposer pas à pas (dnd-kit nécessite des mouvements de souris réels). */
+/** Step-by-step drag-and-drop (dnd-kit needs real mouse movement). */
 export async function dragTo(page: Page, from: Locator, to: Locator, opts: { yRatio?: number } = {}) {
   const a = (await from.boundingBox())!;
   const b = (await to.boundingBox())!;

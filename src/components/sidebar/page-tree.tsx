@@ -53,7 +53,7 @@ export function PageTree({ data, canEdit }: { data: SidebarData; canEdit: boolea
   const [drop, setDrop] = useState<DropTarget | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
-  // Déplie automatiquement les ancêtres de la page ouverte.
+  // Auto-expands ancestors of the open page.
   useEffect(() => {
     if (!activePageId) return;
     const anc = ancestorIds(data.pages, activePageId);
@@ -112,7 +112,7 @@ export function PageTree({ data, canEdit }: { data: SidebarData; canEdit: boolea
       }}
     >
       <div data-testid="page-tree">
-        {roots.length === 0 && <div className="px-2 py-1 text-xs text-faint">Aucune page</div>}
+        {roots.length === 0 && <div className="px-2 py-1 text-xs text-faint">No pages</div>}
         {roots.map((p) => (
           <TreeItem
             key={p.id}

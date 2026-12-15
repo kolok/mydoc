@@ -1,7 +1,7 @@
 "use client";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { formatDistanceToNow } from "date-fns";
-import { fr } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { ChevronsRight, Copy, Link as LinkIcon, MoreHorizontal, MoveHorizontal, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -34,7 +34,7 @@ export function Topbar({ detail, provider }: { detail: PageDetail; provider: Hoc
           type="button"
           onClick={toggleSidebar}
           className="flex size-7 items-center justify-center rounded-md notion-hover"
-          title="Ouvrir la barre latérale"
+          title="Open sidebar"
         >
           <ChevronsRight className="size-4" />
         </button>
@@ -57,7 +57,7 @@ export function Topbar({ detail, provider }: { detail: PageDetail; provider: Hoc
         ))}
       </nav>
       <span className="hidden shrink-0 text-xs text-faint md:inline">
-        Modifié {formatDistanceToNow(new Date(page.updatedAt), { addSuffix: true, locale: fr })}
+        Edited {formatDistanceToNow(new Date(page.updatedAt), { addSuffix: true, locale: enUS })}
       </span>
       <div className="flex -space-x-1.5" data-testid="collaborators">
         {collaborators.slice(0, 5).map((c) => (
@@ -81,7 +81,7 @@ export function Topbar({ detail, provider }: { detail: PageDetail; provider: Hoc
       </button>
       <button
         type="button"
-        title={detail.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+        title={detail.isFavorite ? "Remove from favorites" : "Add to favorites"}
         data-testid="favorite-toggle"
         onClick={() => m.favorite.mutate(page.id)}
         className="flex size-7 items-center justify-center rounded-md notion-hover"
@@ -106,27 +106,27 @@ export function Topbar({ detail, provider }: { detail: PageDetail; provider: Hoc
             disabled={!detail.canEdit}
             onCheckedChange={(v) => m.update.mutate({ id: page.id, patch: { fullWidth: v } })}
           >
-            <MoveHorizontal /> Pleine largeur
+            <MoveHorizontal /> Full width
           </DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {
               navigator.clipboard.writeText(window.location.href);
-              toast("Lien copié");
+              toast("Link copied");
             }}
           >
-            <LinkIcon /> Copier le lien
+            <LinkIcon /> Copy link
           </DropdownMenuItem>
           <DropdownMenuItem disabled={!detail.canEdit} onClick={() => m.duplicate.mutate(page.id)}>
-            <Copy /> Dupliquer
+            <Copy /> Duplicate
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" disabled={!detail.canEdit} onClick={() => m.archive.mutate(page.id)}>
-            <Trash2 /> Mettre à la corbeille
+            <Trash2 /> Move to trash
           </DropdownMenuItem>
           {detail.lastEditedByName && (
             <div className="px-2 pt-2 pb-1 text-xs text-muted-foreground">
-              Dernière modification par {detail.lastEditedByName}
+              Last edited time par {detail.lastEditedByName}
             </div>
           )}
         </DropdownMenuContent>

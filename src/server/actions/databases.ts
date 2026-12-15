@@ -19,27 +19,27 @@ import { ForbiddenError, requirePage } from "../dal";
 
 async function requireDatabase(databaseId: string, access: "read" | "edit" = "read") {
   const res = await requirePage(databaseId, access);
-  if (res.page.kind !== "database") throw new ForbiddenError("Pas une base de données");
+  if (res.page.kind !== "database") throw new ForbiddenError("Not a database");
   return res;
 }
 
 async function requireProperty(propertyId: string, access: "read" | "edit" = "edit") {
   const [prop] = await db.select().from(databaseProperty).where(eq(databaseProperty.id, propertyId));
-  if (!prop) throw new ForbiddenError("Propriété introuvable");
+  if (!prop) throw new ForbiddenError("Property not found");
   await requireDatabase(prop.databaseId, access);
   return prop;
 }
 
 async function requireView(viewId: string, access: "read" | "edit" = "edit") {
   const [view] = await db.select().from(databaseView).where(eq(databaseView.id, viewId));
-  if (!view) throw new ForbiddenError("Vue introuvable");
+  if (!view) throw new ForbiddenError("View not found");
   await requireDatabase(view.databaseId, access);
   return view;
 }
 
 async function requireRow(rowId: string, access: "read" | "edit" = "edit") {
   const res = await requirePage(rowId, access);
-  if (res.page.parentKind !== "database" || !res.page.parentId) throw new ForbiddenError("Pas une ligne de base");
+  if (res.page.parentKind !== "database" || !res.page.parentId) throw new ForbiddenError("Not a database row");
   return res;
 }
 
@@ -92,7 +92,7 @@ export async function getDatabase(databaseId: string) {
   };
 }
 
-// ---------- Propriétés ----------
+// ---------- Properties ----------
 
 const optionSchema = z.object({ id: z.string().min(1), name: z.string().max(200), color: z.enum(OPTION_COLORS) });
 const configSchema: z.ZodType<PropertyConfig> = z.object({
@@ -103,7 +103,7 @@ const configSchema: z.ZodType<PropertyConfig> = z.object({
 
 export async function addProperty(databaseId: string, input: { name: string; type: (typeof PROPERTY_TYPES)[number] }) {
   const data = z.object({ name: z.string().min(1).max(200), type: z.enum(PROPERTY_TYPES) }).parse(input);
-  if (data.type === "title") throw new Error("Une base n'a qu'une propriété titre");
+  if (data.type === "title") throw new Error("A database has only one title property");
   await requireDatabase(databaseId, "edit");
   const all = await db
     .select({ position: databaseProperty.position })
@@ -115,9 +115,9 @@ export async function addProperty(databaseId: string, input: { name: string; typ
     data.type === "status"
       ? {
           options: [
-            { id: "todo", name: "À faire", color: "gray" },
-            { id: "doing", name: "En cours", color: "blue" },
-            { id: "done", name: "Terminé", color: "green" },
+            { id: "todo", name: "To do", color: "gray" },
+            { id: "doing", name: "In progress", color: "blue" },
+            { id: "done", name: "Done", color: "green" },
           ],
         }
       : ["select", "multi_select"].includes(data.type)
@@ -143,12 +143,12 @@ export async function updateProperty(
     .parse(patch);
   const prop = await requireProperty(propertyId);
   if (prop.type === "title" && data.type && data.type !== "title")
-    throw new Error("La propriété titre ne peut pas changer de type");
-  if (data.type === "title" && prop.type !== "title") throw new Error("Une base n'a qu'une propriété titre");
+    throw new Error("The title property cannot change type");
+  if (data.type === "title" && prop.type !== "title") throw new Error("A database has only one title property");
 
   let config = data.config ?? prop.config;
   if (data.type && data.type !== prop.type) {
-    // Conversion : texte → select crée les options à partir des valeurs existantes (comme Notion).
+    // Conversion: text → select creates options from existing values (like Notion).
     const rows = await db
       .select({ id: page.id, properties: page.properties })
       .from(page)
@@ -187,7 +187,7 @@ export async function updateProperty(
       const from: PropertyDef = { id: propertyId, name: prop.name, type: prop.type, config: prop.config };
       for (const r of rows) {
         let v = r.properties[propertyId] ?? null;
-        // select → texte : on garde le libellé de l'option.
+        // select → text: keep the option label.
         if (["select", "multi_select", "status"].includes(prop.type) && ["text", "url", "email"].includes(data.type)) {
           const ids = Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
           v = ids
@@ -213,7 +213,7 @@ export async function updateProperty(
 
 export async function deleteProperty(propertyId: string) {
   const prop = await requireProperty(propertyId);
-  if (prop.type === "title") throw new Error("La propriété titre ne peut pas être supprimée");
+  if (prop.type === "title") throw new Error("The title property cannot be deleted");
   await db.delete(databaseProperty).where(eq(databaseProperty.id, propertyId));
 }
 
@@ -259,14 +259,14 @@ export async function addView(databaseId: string, input: { name: string; type: (
         .insert(databaseProperty)
         .values({
           databaseId,
-          name: "Statut",
+          name: "Status",
           type: "status",
           position: statusPos,
           config: {
             options: [
-              { id: "todo", name: "À faire", color: "gray" },
-              { id: "doing", name: "En cours", color: "blue" },
-              { id: "done", name: "Terminé", color: "green" },
+              { id: "todo", name: "To do", color: "gray" },
+              { id: "doing", name: "In progress", color: "blue" },
+              { id: "done", name: "Done", color: "green" },
             ],
           },
         })
@@ -332,7 +332,7 @@ export async function deleteView(viewId: string) {
     .select({ id: databaseView.id })
     .from(databaseView)
     .where(eq(databaseView.databaseId, view.databaseId));
-  if (count.length <= 1) throw new Error("Une base doit garder au moins une vue");
+  if (count.length <= 1) throw new Error("A database must keep at least one view");
   await db.delete(databaseView).where(eq(databaseView.id, viewId));
 }
 
@@ -384,7 +384,7 @@ export async function updateRowProperty(rowId: string, propertyId: string, value
     .select()
     .from(databaseProperty)
     .where(and(eq(databaseProperty.id, propertyId), eq(databaseProperty.databaseId, row.parentId!)));
-  if (!prop) throw new ForbiddenError("Propriété inconnue");
+  if (!prop) throw new ForbiddenError("Unknown property");
   if (prop.type === "title") {
     await db
       .update(page)

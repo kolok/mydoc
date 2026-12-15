@@ -42,7 +42,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
                   <input
                     key={v.name}
                     defaultValue={v.name}
-                    aria-label="Nom de la vue"
+                    aria-label="View name"
                     className="m-1 h-7 rounded border border-input bg-muted px-2 text-sm outline-none"
                     onBlur={(e) =>
                       e.target.value.trim() &&
@@ -56,7 +56,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
                     icon={<Copy className="size-4" />}
                     onClick={() => mutations.createView.mutate({ name: `${v.name} (copie)`, type: v.type })}
                   >
-                    Dupliquer la vue
+                    Duplicate view
                   </MenuButton>
                   <MenuButton
                     danger
@@ -67,7 +67,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
                       onSelect(data.views.find((x) => x.id !== v.id)!.id);
                     }}
                   >
-                    Supprimer la vue
+                    Delete view
                   </MenuButton>
                 </PopoverContent>
               </Popover>
@@ -93,7 +93,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
             render={
               <button
                 type="button"
-                aria-label="Ajouter une vue"
+                aria-label="Add view"
                 data-testid="add-view"
                 className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground notion-hover"
               />
@@ -102,7 +102,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
             <Plus className="size-4" />
           </PopoverTrigger>
           <PopoverContent align="start" className="w-56 gap-0 p-1">
-            <MenuLabel>Ajouter une vue</MenuLabel>
+            <MenuLabel>Add view</MenuLabel>
             {VIEW_TYPES.map((t) => {
               const Icon = VIEW_META[t].icon;
               return (

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Item de menu « à la Notion » utilisé dans les popovers custom. */
+/** Notion-style menu item used in custom popovers. */
 export function MenuButton({
   icon,
   children,

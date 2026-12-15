@@ -1,4 +1,4 @@
-// Tables requises par better-auth (user, session, account, verification).
+// Tables required by better-auth (user, session, account, verification).
 import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {

@@ -1,22 +1,22 @@
 import type { PropertyDef, Row } from "@/lib/database-engine";
 
 export const props: PropertyDef[] = [
-  { id: "title", name: "Nom", type: "title", config: {} },
+  { id: "title", name: "Name", type: "title", config: {} },
   {
     id: "status",
-    name: "Statut",
+    name: "Status",
     type: "status",
     config: {
       options: [
-        { id: "todo", name: "À faire", color: "gray" },
-        { id: "doing", name: "En cours", color: "blue" },
-        { id: "done", name: "Terminé", color: "green" },
+        { id: "todo", name: "To do", color: "gray" },
+        { id: "doing", name: "In progress", color: "blue" },
+        { id: "done", name: "Done", color: "green" },
       ],
     },
   },
   {
     id: "tags",
-    name: "Étiquettes",
+    name: "Tags",
     type: "multi_select",
     config: {
       options: [
@@ -26,7 +26,7 @@ export const props: PropertyDef[] = [
     },
   },
   { id: "budget", name: "Budget", type: "number", config: {} },
-  { id: "due", name: "Échéance", type: "date", config: {} },
+  { id: "due", name: "Due date", type: "date", config: {} },
   { id: "done", name: "Fait", type: "checkbox", config: {} },
 ];
 
@@ -42,16 +42,16 @@ const row = (id: string, title: string, p: Row["properties"], position: string):
 export const rows: Row[] = [
   row(
     "a",
-    "Refonte du site",
+    "Website redesign",
     { status: "doing", tags: ["web"], budget: 12000, due: { start: "2026-03-10" }, done: false },
     "a0",
   ),
   row(
     "b",
-    "Migration Kubernetes",
+    "Kubernetes migration",
     { status: "todo", tags: ["infra"], budget: 30000, due: { start: "2026-02-01" } },
     "a1",
   ),
-  row("c", "Charte graphique", { status: "done", tags: [], budget: 5000, done: true }, "a2"),
+  row("c", "Brand guidelines", { status: "done", tags: [], budget: 5000, done: true }, "a2"),
   row("d", "", {}, "a3"),
 ];

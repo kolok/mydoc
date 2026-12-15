@@ -24,7 +24,7 @@ export function Sidebar() {
         <button
           type="button"
           onClick={toggleSidebar}
-          title="Fermer la barre latérale (⌘\)"
+          title="Close sidebar (⌘\)"
           className="notion-hover flex size-7 items-center justify-center rounded-md opacity-0 transition-opacity group-hover/sidebar:opacity-100"
         >
           <ChevronsLeft className="size-4" />
@@ -32,7 +32,7 @@ export function Sidebar() {
         {canEdit && (
           <button
             type="button"
-            title="Nouvelle page"
+            title="New page"
             data-testid="sidebar-new-page-icon"
             onClick={() => create.mutate({ workspaceId })}
             className="notion-hover flex size-7 items-center justify-center rounded-md"
@@ -43,13 +43,13 @@ export function Sidebar() {
       </div>
       <nav className="space-y-px px-2 pb-2">
         <SidebarItem icon={<Search className="size-4" />} onClick={openSearch} shortcut="⌘K">
-          Rechercher
+          Search
         </SidebarItem>
         <SidebarItem icon={<Home className="size-4" />} href="/">
-          Accueil
+          Home
         </SidebarItem>
         <SidebarItem icon={<Settings className="size-4" />} onClick={openSettings}>
-          Paramètres et membres
+          Settings and members
         </SidebarItem>
       </nav>
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-2 pb-4">
@@ -62,7 +62,7 @@ export function Sidebar() {
             {canEdit && (
               <button
                 type="button"
-                title="Ajouter une page"
+                title="Add page"
                 data-testid="sidebar-add-page"
                 onClick={() => create.mutate({ workspaceId })}
                 className="flex size-5 items-center justify-center rounded opacity-0 group-hover/section:opacity-100 hover:bg-hover"
@@ -79,7 +79,7 @@ export function Sidebar() {
             onClick={() => create.mutate({ workspaceId })}
             className="mt-1"
           >
-            Nouvelle page
+            New page
           </SidebarItem>
         )}
         <Popover>
@@ -93,7 +93,7 @@ export function Sidebar() {
             }
           >
             <Trash2 className="size-4" />
-            <span>Corbeille</span>
+            <span>Trash</span>
           </PopoverTrigger>
           <PopoverContent side="right" align="end" className="w-[400px] p-0">
             <TrashPanel workspaceId={workspaceId} />

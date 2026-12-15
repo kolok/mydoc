@@ -1,7 +1,7 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Vérification optimiste : redirige vers /login sans cookie de session. La vraie vérif est dans la DAL. */
+/** Optimistic check: redirect to /login without session cookie. Real check is in the DAL. */
 export function proxy(request: NextRequest) {
   const hasSession = Boolean(getSessionCookie(request));
   const { pathname } = request.nextUrl;

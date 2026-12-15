@@ -8,15 +8,15 @@ import { auth } from "@/lib/auth";
 const MAX = 10 * 1024 * 1024;
 const ALLOWED = /^(image\/(png|jpe?g|gif|webp|svg\+xml)|application\/pdf|video\/(mp4|webm)|audio\/(mpeg|wav|ogg))$/;
 
-/** Stockage local (dev). Remplacer par S3/objet en production via la même interface. */
+/** Local storage (dev). Swap for S3/object storage in production via the same interface. */
 export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   const form = await req.formData();
   const file = form.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ error: "Fichier manquant" }, { status: 400 });
-  if (file.size > MAX) return NextResponse.json({ error: "Fichier trop volumineux (10 Mo max)" }, { status: 413 });
-  if (!ALLOWED.test(file.type)) return NextResponse.json({ error: "Type de fichier non autorisé" }, { status: 415 });
+  if (!(file instanceof File)) return NextResponse.json({ error: "Missing file" }, { status: 400 });
+  if (file.size > MAX) return NextResponse.json({ error: "File too large (10 MB max)" }, { status: 413 });
+  if (!ALLOWED.test(file.type)) return NextResponse.json({ error: "File type not allowed" }, { status: 415 });
   const ext = path
     .extname(file.name)
     .toLowerCase()

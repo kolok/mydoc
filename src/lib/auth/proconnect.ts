@@ -1,9 +1,9 @@
 import { createRemoteJWKSet, decodeJwt, jwtVerify, type JWTPayload } from "jose";
 
 /**
- * ProConnect (ex-AgentConnect) : fournisseur OIDC de l'État.
- * Particularité : l'endpoint userinfo renvoie un JWT signé (Content-Type application/jwt)
- * et non du JSON. On le vérifie avec le JWKS annoncé par le discovery.
+ * ProConnect (formerly AgentConnect): French government OIDC provider.
+ * Note: the userinfo endpoint returns a signed JWT (Content-Type application/jwt)
+ * rather than JSON. Verified with JWKS from discovery.
  */
 export interface ProConnectClaims extends JWTPayload {
   sub: string;
@@ -34,14 +34,14 @@ async function getDiscovery(url: string) {
   return discoveryCache;
 }
 
-/** Transforme les claims ProConnect en profil utilisateur better-auth. */
+/** Maps ProConnect claims to a better-auth user profile. */
 export function mapProConnectClaims(claims: ProConnectClaims) {
   const name = [claims.given_name, claims.usual_name].filter(Boolean).join(" ").trim();
   return {
     id: claims.sub,
     sub: claims.sub,
     email: claims.email?.toLowerCase(),
-    // ProConnect ne délivre que des emails vérifiés par le fournisseur d'identité.
+    // ProConnect only delivers emails verified by the identity provider.
     emailVerified: true,
     name: name || claims.email || "Agent",
     image: undefined,
@@ -50,7 +50,7 @@ export function mapProConnectClaims(claims: ProConnectClaims) {
   };
 }
 
-/** Récupère le userinfo, qu'il soit signé (JWT, cas ProConnect) ou en JSON (mock, autres IdP). */
+/** Fetches userinfo, whether signed (JWT, ProConnect) or JSON (mock, other IdPs). */
 export async function fetchProConnectUserInfo(discoveryUrl: string, accessToken: string) {
   const { doc, jwks } = await getDiscovery(discoveryUrl);
   const res = await fetch(doc.userinfo_endpoint, {

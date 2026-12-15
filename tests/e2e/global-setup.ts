@@ -3,8 +3,8 @@ import { OAuth2Server } from "oauth2-mock-server";
 import { AGENT, e2eEnv, MOCK_OIDC_PORT } from "./env";
 
 /**
- * 1. Réinitialise la base de test, applique les migrations, insère le seed.
- * 2. Démarre un faux fournisseur OIDC jouant le rôle de ProConnect.
+ * 1. Resets the test database, runs migrations, and seeds data.
+ * 2. Starts a mock OIDC provider acting as ProConnect.
  */
 export default async function globalSetup() {
   const oidc = new OAuth2Server();

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { editorContent, newPage, waitEditorSynced } from "./helpers";
 
-test("deux sessions voient les modifications de l'autre en temps réel", async ({ page, browser }) => {
+test("two sessions see each other's edits in real time", async ({ page, browser }) => {
   await page.goto("/");
   await newPage(page, "Doc collaboratif");
   await waitEditorSynced(page);
@@ -16,16 +16,16 @@ test("deux sessions voient les modifications de l'autre en temps réel", async (
   await waitEditorSynced(page2);
 
   await editorContent(page).click();
-  await page.keyboard.type("Bonjour depuis A");
-  await expect(editorContent(page2)).toContainText("Bonjour depuis A");
+  await page.keyboard.type("Hello from A");
+  await expect(editorContent(page2)).toContainText("Hello from A");
 
   await editorContent(page2).click();
   await page2.keyboard.press("End");
   await page2.keyboard.press("Enter");
-  await page2.keyboard.type("Réponse de B");
-  await expect(editorContent(page)).toContainText("Réponse de B");
+  await page2.keyboard.type("Reply from B");
+  await expect(editorContent(page)).toContainText("Reply from B");
 
-  // Présence : l'autre session apparaît dans la barre supérieure
+  // Presence: the other session shows in the top bar
   await expect(page.getByTestId("collaborators").locator("span")).not.toHaveCount(0);
   await ctx2.close();
 });

@@ -1,16 +1,18 @@
 ---
 name: mydoc-overview
 description: >-
-  Vue d'ensemble du dépôt mydoc (clone Notion), démarrage, stack et index des skills projet. À utiliser
-  en début de tâche sur ce repo ou quand le contexte produit/architecture est nécessaire.
+  Overview of the mydoc repo (Notion clone), setup, stack, and project skill index. Use at the start of
+  work on this repo or when product/architecture context is needed.
 ---
 
-# mydoc — Vue d'ensemble
+# mydoc — Overview
 
-Outil de documentation orienté bases de données : pages imbriquées, éditeur par blocs collaboratif,
-bases (tableau, Kanban, liste, galerie, calendrier) dont chaque ligne est une page.
+Database-oriented documentation: nested pages, collaborative block editor,
+databases (table, Kanban, list, gallery, calendar) where each row is a page.
 
-## Démarrage rapide
+**Project language:** English throughout — UI, server messages, comments, tests, seed data, and agent docs.
+
+## Quick start
 
 ```bash
 pnpm install
@@ -19,29 +21,29 @@ pnpm db:up && pnpm db:migrate && pnpm db:seed
 pnpm dev    # http://localhost:3100
 ```
 
-Compte démo : `demo@mydoc.local` / `motdepasse123`
+Demo account: `demo@mydoc.local` / `motdepasse123`
 
-## Documentation agent
+## Agent documentation
 
-- `CLAUDE.md` — stack, architecture, commandes, harnais (source de vérité détaillée)
-- `AGENTS.md` — règles Next.js 16
+- `CLAUDE.md` — stack, architecture, commands, harness (detailed source of truth)
+- `AGENTS.md` — Next.js 16 rules
 - `README.md` — ProConnect, production, tests
 
-## Skills par technologie (`.claude/skills/`)
+## Skills by technology (`.claude/skills/`)
 
-| Skill | Domaine |
-|-------|---------|
+| Skill | Area |
+|-------|------|
 | `mydoc-nextjs` | App Router, proxy, server actions, DAL |
 | `mydoc-auth-proconnect` | better-auth, ProConnect |
 | `mydoc-blocknote-collab` | BlockNote, Yjs, Hocuspocus |
-| `mydoc-databases` | Drizzle, database-engine, vues |
+| `mydoc-databases` | Drizzle, database-engine, views |
 | `mydoc-ui-shadcn` | Base UI, shadcn |
 | `mydoc-testing` | verify, Vitest, Playwright |
 
-Charger le skill qui correspond à la tâche avant d'implémenter.
+Load the skill that matches the task before implementing.
 
 ## Production (README)
 
-- Deux processus : Next + `collab/server.ts`
-- Collab derrière le même domaine (WebSocket reverse-proxy)
-- Remplacer `/uploads` local par stockage objet (S3) dans `src/app/api/upload/route.ts`
+- Two processes: Next + `collab/server.ts`
+- Collab behind the same domain (WebSocket reverse proxy)
+- Replace local `/uploads` with object storage (S3) in `src/app/api/upload/route.ts`

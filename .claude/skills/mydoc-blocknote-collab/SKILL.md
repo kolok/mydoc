@@ -1,39 +1,39 @@
 ---
 name: mydoc-blocknote-collab
 description: >-
-  Éditeur BlockNote 0.57 et collaboration temps réel Yjs/Hocuspocus dans mydoc. À utiliser pour blocs,
-  slash menu, mentions, sous-pages, intégration bases dans l'éditeur, curseurs ou persistance page_doc.
+  BlockNote 0.57 editor and Yjs/Hocuspocus realtime collaboration in mydoc. Use for blocks, slash menu,
+  mentions, sub-pages, inline databases, cursors, or page_doc persistence.
 ---
 
 # mydoc — BlockNote & collaboration
 
-## Règle absolue
+## Absolute rule
 
-**Jamais d'éditeur maison.** Utiliser BlockNote 0.57 (`@blocknote/mantine`, `@blocknote/react`, `@blocknote/core`).
+**Never build a custom editor.** Use BlockNote 0.57 (`@blocknote/mantine`, `@blocknote/react`, `@blocknote/core`).
 
-## Fichiers
+## Files
 
-| Rôle | Chemin |
+| Role | Path |
 |------|--------|
-| Blocs custom (`/page`, `/base`, etc.) | `src/components/editor/blocks.tsx` |
-| Serveur temps réel | `collab/server.ts` |
-| Persistance | table `page_doc` |
+| Custom blocks (`/page`, database, etc.) | `src/components/editor/blocks.tsx` |
+| Realtime server | `collab/server.ts` |
+| Persistence | `page_doc` table |
 
 ## Collaboration
 
-- Extension : `CollaborationExtension` de `@blocknote/core/yjs`
-- Stack : **Yjs** + **Hocuspocus** (`@hocuspocus/server`, provider côté client)
-- Auth collab : cookie better-auth (même site que l'app en prod)
+- Extension: `CollaborationExtension` from `@blocknote/core/yjs`
+- Stack: **Yjs** + **Hocuspocus** (`@hocuspocus/server`, client provider)
+- Collab auth: better-auth cookie (same site as the app in production)
 
-## Fonctionnalités éditeur (README)
+## Editor features (README)
 
-- Slash menu en français
-- Sous-pages `/page`, bases intégrées `/base`
+- English slash menu (BlockNote `en` locale)
+- Sub-pages `/page`, embedded databases
 - Mentions `@`, images
 
 ## Production
 
-Servir le collab **sur le même site** que Next (ex. `wss://app.exemple.fr/collab` via reverse-proxy). Deux processus : `next start` et `tsx collab/server.ts`.
+Serve collab **on the same site** as Next (e.g. `wss://app.example.com/collab` via reverse proxy). Two processes: `next start` and `tsx collab/server.ts`.
 
 ## Dev
 
@@ -43,5 +43,5 @@ pnpm dev    # web :3100, collab :3101
 
 ## E2E
 
-- Éditeur : `.notion-editor [contenteditable=true]`
-- Sync : `data-testid="editor"` avec `data-synced="true"` (`waitEditorSynced` dans `tests/e2e/helpers.ts`)
+- Editor: `.notion-editor [contenteditable=true]`
+- Sync: `data-testid="editor"` with `data-synced="true"` (`waitEditorSynced` in `tests/e2e/helpers.ts`)

@@ -40,7 +40,7 @@ export function ListView({ search }: { search: string }) {
           onClick={() => mutations.addRow.mutate({})}
           className="flex h-9 w-full items-center gap-2 rounded-md px-1.5 text-sm text-faint notion-hover"
         >
-          <Plus className="size-4" /> Nouvelle page
+          <Plus className="size-4" /> New page
         </button>
       )}
     </div>

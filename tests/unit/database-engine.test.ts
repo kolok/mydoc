@@ -14,13 +14,13 @@ import { props, rows } from "./fixtures";
 const p = (id: string) => props.find((x) => x.id === id)!;
 const ids = (r: { id: string }[]) => r.map((x) => x.id);
 
-describe("filtres", () => {
-  it("texte : contient, insensible à la casse", () => {
+describe("filters", () => {
+  it("text: contains, case insensitive", () => {
     expect(
       ids(filterRows(rows, [{ id: "1", propertyId: "title", operator: "contains", value: "SITE" }], props)),
     ).toEqual(["a"]);
   });
-  it("statut : est / n'est pas", () => {
+  it("status: is / is not", () => {
     expect(
       ids(filterRows(rows, [{ id: "1", propertyId: "status", operator: "equals", value: "todo" }], props)),
     ).toEqual(["b"]);
@@ -28,18 +28,18 @@ describe("filtres", () => {
       ids(filterRows(rows, [{ id: "1", propertyId: "status", operator: "not_equals", value: "todo" }], props)),
     ).toEqual(["a", "c", "d"]);
   });
-  it("multi-select : contient", () => {
+  it("multi-select: contains", () => {
     expect(
       ids(filterRows(rows, [{ id: "1", propertyId: "tags", operator: "contains", value: "infra" }], props)),
     ).toEqual(["b"]);
   });
-  it("nombre : comparaisons", () => {
+  it("number: comparisons", () => {
     expect(ids(filterRows(rows, [{ id: "1", propertyId: "budget", operator: "gte", value: 12000 }], props))).toEqual([
       "a",
       "b",
     ]);
   });
-  it("date : avant / après", () => {
+  it("date: before / after", () => {
     expect(
       ids(filterRows(rows, [{ id: "1", propertyId: "due", operator: "before", value: "2026-03-01" }], props)),
     ).toEqual(["b"]);
@@ -47,17 +47,17 @@ describe("filtres", () => {
       ids(filterRows(rows, [{ id: "1", propertyId: "due", operator: "after", value: "2026-03-01" }], props)),
     ).toEqual(["a"]);
   });
-  it("vide / non vide, case cochée", () => {
+  it("empty / not empty, checked box", () => {
     expect(ids(filterRows(rows, [{ id: "1", propertyId: "due", operator: "is_empty" }], props))).toEqual(["c", "d"]);
     expect(ids(filterRows(rows, [{ id: "1", propertyId: "done", operator: "is_checked" }], props))).toEqual(["c"]);
   });
-  it("un filtre sans valeur ne restreint rien", () => {
+  it("a filter without a value does not restrict", () => {
     expect(filterRows(rows, [{ id: "1", propertyId: "title", operator: "contains", value: "" }], props)).toHaveLength(
       4,
     );
   });
-  it("combine les filtres en ET + recherche plein texte (y compris libellés d'options)", () => {
-    expect(ids(filterRows(rows, [], props, "en cours"))).toEqual(["a"]);
+  it("combines filters with AND + full-text search (including option labels)", () => {
+    expect(ids(filterRows(rows, [], props, "in progress"))).toEqual(["a"]);
     expect(
       ids(
         filterRows(
@@ -73,17 +73,17 @@ describe("filtres", () => {
   });
 });
 
-describe("tris", () => {
-  it("nombre décroissant, vides à la fin", () => {
+describe("sorts", () => {
+  it("descending numbers, empties last", () => {
     expect(ids(sortRows(rows, [{ propertyId: "budget", direction: "desc" }], props))).toEqual(["b", "a", "c", "d"]);
   });
-  it("statut selon l'ordre des options", () => {
+  it("status follows option order", () => {
     expect(ids(sortRows(rows, [{ propertyId: "status", direction: "asc" }], props))).toEqual(["b", "a", "c", "d"]);
   });
-  it("sans tri : ordre manuel (position)", () => {
+  it("no sort: manual order (position)", () => {
     expect(ids(sortRows([...rows].reverse(), [], props))).toEqual(["a", "b", "c", "d"]);
   });
-  it("multi-critères", () => {
+  it("multi-criteria", () => {
     expect(
       ids(
         sortRows(
@@ -99,13 +99,13 @@ describe("tris", () => {
   });
 });
 
-describe("groupement", () => {
-  it("groupes dans l'ordre des options, avec « Sans valeur »", () => {
+describe("grouping", () => {
+  it("groups in option order, with « No value »", () => {
     const g = groupRows(rows, p("status"));
     expect(g.map((x) => x.key)).toEqual([NO_VALUE, "todo", "doing", "done"]);
     expect(ids(g[0].rows)).toEqual(["d"]);
   });
-  it("multi-select : une ligne peut apparaître dans plusieurs groupes", () => {
+  it("multi-select: a row can appear in multiple groups", () => {
     const g = groupRows(rows, p("tags"));
     expect(ids(g.find((x) => x.key === NO_VALUE)!.rows)).toEqual(["c", "d"]);
   });
@@ -117,15 +117,15 @@ describe("groupement", () => {
   });
 });
 
-describe("vues et conversions", () => {
-  it("applyView enchaîne filtres et tris", () => {
+describe("views and conversions", () => {
+  it("applyView chains filters and sorts", () => {
     const out = applyView(rows, props, {
       filters: [{ id: "1", propertyId: "budget", operator: "is_not_empty" }],
       sorts: [{ propertyId: "budget", direction: "asc" }],
     });
     expect(ids(out)).toEqual(["c", "a", "b"]);
   });
-  it("propriétés visibles : titre en premier, ordre et masquage respectés", () => {
+  it("visible properties: title first, order and visibility respected", () => {
     const v = visibleProperties(props, { propertyOrder: ["budget", "status"], hiddenProperties: ["tags", "title"] });
     expect(v.map((x) => x.id)).toEqual(["title", "budget", "status", "due", "done"]);
   });

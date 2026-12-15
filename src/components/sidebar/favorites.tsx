@@ -14,7 +14,7 @@ export function FavoritesSection({ data }: { data: SidebarData }) {
   if (favPages.length === 0) return null;
   return (
     <div className="mt-1" data-testid="favorites">
-      <div className="flex h-7 items-center px-2 text-xs font-medium text-muted-foreground">Favoris</div>
+      <div className="flex h-7 items-center px-2 text-xs font-medium text-muted-foreground">Favorites</div>
       {favPages.map((p) => (
         <TreeItem
           key={p.id}

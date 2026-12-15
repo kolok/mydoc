@@ -29,7 +29,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
   return (
     <div className="flex shrink-0 items-center gap-0.5 text-muted-foreground" data-testid="db-toolbar">
       <PropPicker
-        title="Filtrer par"
+        title="Filter by"
         props={data.properties}
         onPick={(p) =>
           updateConfig({
@@ -42,7 +42,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
         trigger={
           <button
             type="button"
-            title="Filtrer"
+            title="Filter"
             data-testid="add-filter"
             className={cn(
               "flex size-7 items-center justify-center rounded-md notion-hover",
@@ -54,13 +54,13 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
         }
       />
       <PropPicker
-        title="Trier par"
+        title="Sort by"
         props={data.properties.filter((p) => !sorts.some((s) => s.propertyId === p.id))}
         onPick={(p) => updateConfig({ sorts: [...sorts, { propertyId: p.id, direction: "asc" }] })}
         trigger={
           <button
             type="button"
-            title="Trier"
+            title="Sort"
             data-testid="add-sort"
             className={cn(
               "flex size-7 items-center justify-center rounded-md notion-hover",
@@ -74,7 +74,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
       <div className="flex items-center">
         <button
           type="button"
-          title="Rechercher"
+          title="Search"
           onClick={() => setSearchOpen((o) => !o)}
           className="flex size-7 items-center justify-center rounded-md notion-hover"
         >
@@ -86,7 +86,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
             value={search}
             onChange={(e) => onSearch(e.target.value)}
             onBlur={() => !search && setSearchOpen(false)}
-            placeholder="Tapez pour rechercher…"
+            placeholder="Type to search…"
             data-testid="db-search"
             className="h-7 w-40 bg-transparent text-sm text-foreground outline-none"
           />
@@ -99,7 +99,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
           data-testid="new-row"
           onClick={() => {
             const props: Record<string, unknown> = {};
-            // Les filtres « est » sur un select pré-remplissent la nouvelle ligne (comme Notion).
+            // « is » filters on a select pre-fill the new row (like Notion).
             for (const f of filters) {
               const p = data.properties.find((x) => x.id === f.propertyId);
               if (p && f.operator === "equals" && f.value && ["select", "status"].includes(p.type))
@@ -163,7 +163,7 @@ function PropPicker({
   );
 }
 
-/** Rangée de « chips » filtres et tris sous la barre d'outils. */
+/** Row of filter/sort chips below the toolbar. */
 export function FilterSortBar() {
   const { view, data, updateConfig } = useDb();
   const filters = view.config.filters ?? [];
@@ -200,8 +200,8 @@ export function FilterSortBar() {
                   }
                   className="h-7 rounded border border-input bg-background px-1 text-sm"
                 >
-                  <option value="asc">Croissant</option>
-                  <option value="desc">Décroissant</option>
+                  <option value="asc">Ascending</option>
+                  <option value="desc">Descending</option>
                 </select>
                 <button
                   type="button"
@@ -217,7 +217,7 @@ export function FilterSortBar() {
               className="h-7 rounded px-1 text-left text-sm text-muted-foreground notion-hover"
               onClick={() => updateConfig({ sorts: [] })}
             >
-              Supprimer les tris
+              Clear sorts
             </button>
           </PopoverContent>
         </Popover>
@@ -290,7 +290,7 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
           <button
             type="button"
             className="rounded p-1 notion-hover"
-            title="Supprimer le filtre"
+            title="Remove filter"
             onClick={() => updateConfig({ filters: filters.filter((x) => x.id !== filter.id) })}
           >
             <X className="size-3.5" />
@@ -318,7 +318,7 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
               onChange={(e) => set({ value: e.target.value || null })}
               className="h-7 rounded border border-input bg-background px-1 text-sm"
             >
-              <option value="">Choisir…</option>
+              <option value="">Choose…</option>
               {data.members.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -331,7 +331,7 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
               type={isDate ? "date" : prop.type === "number" ? "number" : "text"}
               defaultValue={filter.value === null || filter.value === undefined ? "" : String(filter.value)}
               onChange={(e) => set({ value: e.target.value })}
-              placeholder="Saisir une valeur…"
+              placeholder="Enter a value…"
               data-testid="filter-value"
               className="h-7 rounded border border-input bg-muted px-2 text-sm outline-none"
             />
@@ -341,7 +341,7 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
   );
 }
 
-/** Menu « … » de la vue : disposition, propriétés visibles, regroupement, date du calendrier. */
+/** View « … » menu: layout, visible properties, grouping, calendar date. */
 function ViewSettings() {
   const { view, data, updateConfig, mutations, canEdit } = useDb();
   const hidden = new Set(view.config.hiddenProperties ?? []);
@@ -354,7 +354,7 @@ function ViewSettings() {
         render={
           <button
             type="button"
-            title="Paramètres de la vue"
+            title="View settings"
             data-testid="view-settings"
             className="flex size-7 items-center justify-center rounded-md notion-hover"
           />
@@ -363,7 +363,7 @@ function ViewSettings() {
         <Settings2 className="size-4" />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 gap-0 p-1">
-        <MenuLabel>Disposition</MenuLabel>
+        <MenuLabel>Layout</MenuLabel>
         <div className="grid grid-cols-3 gap-1 px-1 pb-1">
           {VIEW_TYPES.map((t) => {
             const Icon = VIEW_META[t].icon;
@@ -398,14 +398,14 @@ function ViewSettings() {
         </div>
         {(view.type === "board" || view.type === "table") && (
           <div className="flex items-center gap-2 px-2 py-1 text-sm">
-            <span className="flex-1">Grouper par</span>
+            <span className="flex-1">Group by</span>
             <select
               value={view.config.groupBy ?? ""}
               onChange={(e) => updateConfig({ groupBy: e.target.value || null })}
               className="h-7 max-w-[140px] rounded border border-input bg-background px-1 text-sm"
               data-testid="group-by"
             >
-              {view.type === "table" && <option value="">Aucun</option>}
+              {view.type === "table" && <option value="">None</option>}
               {groupable.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -416,7 +416,7 @@ function ViewSettings() {
         )}
         {view.type === "calendar" && (
           <div className="flex items-center gap-2 px-2 py-1 text-sm">
-            <span className="flex-1">Afficher par</span>
+            <span className="flex-1">Show by</span>
             <select
               value={view.config.datePropertyId ?? ""}
               onChange={(e) => updateConfig({ datePropertyId: e.target.value || null })}
@@ -431,7 +431,7 @@ function ViewSettings() {
           </div>
         )}
         <MenuSeparator />
-        <MenuLabel>Propriétés</MenuLabel>
+        <MenuLabel>Properties</MenuLabel>
         <div className="max-h-64 overflow-y-auto">
           {data.properties.map((p) => (
             <MenuButton
@@ -456,7 +456,7 @@ function ViewSettings() {
               icon={<Plus className="size-4" />}
               onClick={() => mutations.createProperty.mutate({ name: "Texte", type: "text" })}
             >
-              Nouvelle propriété
+              New property
             </MenuButton>
           </>
         )}

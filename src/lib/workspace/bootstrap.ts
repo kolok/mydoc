@@ -4,8 +4,8 @@ import { page, workspace, workspaceInvite, workspaceMember } from "../db/schema"
 import { positionAfter } from "../ordering";
 
 /**
- * Appelé à la création d'un utilisateur : accepte les invitations en attente,
- * sinon crée un espace de travail personnel avec une page d'accueil.
+ * Called when a user is created: accepts pending invites,
+ * otherwise creates a personal workspace with a home page.
  */
 export async function bootstrapUser(u: { id: string; name: string; email: string }) {
   const invites = await db.select().from(workspaceInvite).where(eq(workspaceInvite.email, u.email.toLowerCase()));
@@ -19,15 +19,15 @@ export async function bootstrapUser(u: { id: string; name: string; email: string
     }
     return;
   }
-  const firstName = u.name.split(" ")[0] || "Mon";
+  const firstName = u.name.split(" ")[0] || "My";
   const [ws] = await db
     .insert(workspace)
-    .values({ name: `Espace de ${firstName}`, icon: "🏠" })
+    .values({ name: `${firstName}'s workspace`, icon: "🏠" })
     .returning();
   await db.insert(workspaceMember).values({ workspaceId: ws.id, userId: u.id, role: "owner" });
   await db.insert(page).values({
     workspaceId: ws.id,
-    title: "Bienvenue",
+    title: "Welcome",
     icon: "👋",
     position: positionAfter(null),
     createdBy: u.id,

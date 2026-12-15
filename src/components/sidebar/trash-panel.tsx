@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { fr } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -27,15 +27,15 @@ export function TrashPanel({ workspaceId }: { workspaceId: string }) {
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Rechercher dans la corbeille"
+          placeholder="Search trash"
           className="h-7 w-full rounded-md border border-input bg-muted px-2 text-sm outline-none"
         />
       </div>
       <div className="scrollbar-thin flex-1 overflow-y-auto p-1">
-        {isLoading && <div className="p-3 text-sm text-muted-foreground">Chargement…</div>}
+        {isLoading && <div className="p-3 text-sm text-muted-foreground">Loading…</div>}
         {!isLoading && items.length === 0 && (
           <div className="flex flex-col items-center gap-1 p-6 text-sm text-muted-foreground">
-            <Trash2 className="size-6" /> Aucune page dans la corbeille
+            <Trash2 className="size-6" /> No pages in trash
           </div>
         )}
         {items.map((p) => (
@@ -49,12 +49,12 @@ export function TrashPanel({ workspaceId }: { workspaceId: string }) {
               <div className="truncate text-sm">{pageTitle(p.title)}</div>
               <div className="truncate text-xs text-muted-foreground">
                 {p.parent_title !== null ? `${pageTitle(p.parent_title)} · ` : ""}
-                {formatDistanceToNow(new Date(p.archived_at), { addSuffix: true, locale: fr })}
+                {formatDistanceToNow(new Date(p.archived_at), { addSuffix: true, locale: enUS })}
               </div>
             </Link>
             <button
               type="button"
-              title="Restaurer"
+              title="Restore"
               data-testid="trash-restore"
               onClick={() => restore.mutate(p.id)}
               className="flex size-6 items-center justify-center rounded hover:bg-hover"
@@ -63,9 +63,9 @@ export function TrashPanel({ workspaceId }: { workspaceId: string }) {
             </button>
             <button
               type="button"
-              title="Supprimer définitivement"
+              title="Delete permanently"
               onClick={() => {
-                if (confirm("Supprimer définitivement cette page ?")) destroy.mutate(p.id);
+                if (confirm("Permanently delete this page?")) destroy.mutate(p.id);
               }}
               className="flex size-6 items-center justify-center rounded hover:bg-hover"
             >

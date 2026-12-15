@@ -14,10 +14,10 @@ function rank(v: PropertyValue, prop: PropertyDef): number | string {
 
 function compare(a: number | string, b: number | string): number {
   if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b), "fr", { numeric: true });
+  return String(a).localeCompare(String(b), "en", { numeric: true });
 }
 
-/** Tri multi-critères ; les valeurs vides vont toujours à la fin ; à défaut, ordre manuel (position). */
+/** Multi-criteria sort; empty values always last; fallback manual order (position). */
 export function sortRows(rows: Row[], sorts: Sort[], props: PropertyDef[]): Row[] {
   const byId = new Map(props.map((p) => [p.id, p]));
   const active = sorts.filter((s) => byId.has(s.propertyId));

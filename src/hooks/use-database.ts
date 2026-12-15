@@ -28,14 +28,14 @@ export function useDatabaseQuery(databaseId: string) {
   });
 }
 
-/** Mutations d'une base avec mises à jour optimistes du cache. */
+/** Database mutations with optimistic cache updates. */
 export function useDatabaseMutations(databaseId: string) {
   const qc = useQueryClient();
   const key = qk.database(databaseId);
   const set = (fn: (d: DatabaseData) => DatabaseData) => qc.setQueryData<DatabaseData>(key, (d) => (d ? fn(d) : d));
   const refresh = () => qc.invalidateQueries({ queryKey: key });
   const onError = (e: unknown) => {
-    toast.error(e instanceof Error ? e.message : "Une erreur est survenue");
+    toast.error(e instanceof Error ? e.message : "An error occurred");
     refresh();
   };
 
@@ -95,7 +95,7 @@ export function useDatabaseMutations(databaseId: string) {
     mutationFn: archiveRows,
     onMutate: (ids) => set((d) => ({ ...d, rows: d.rows.filter((r) => !ids.includes(r.id)) })),
     onSuccess: (_r, ids) =>
-      toast(`${ids.length > 1 ? `${ids.length} lignes déplacées` : "Ligne déplacée"} dans la corbeille`),
+      toast(`${ids.length > 1 ? `${ids.length} rows moved` : "Row moved"} to trash`),
     onSettled: () => qc.invalidateQueries({ queryKey: ["trash"] }),
     onError,
   });

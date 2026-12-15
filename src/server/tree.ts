@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 
-/** Identifiants de la page et de tous ses descendants (sous-pages, lignes de BDD...). */
+/** IDs of the page and all descendants (sub-pages, DB rows...). */
 export async function subtreeIds(rootId: string): Promise<string[]> {
   const rows = await db.execute<{ id: string }>(sql`
     WITH RECURSIVE t AS (
@@ -13,7 +13,7 @@ export async function subtreeIds(rootId: string): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
-/** Ancêtres d'une page, de la racine vers le parent direct. */
+/** Page ancestors, from root to direct parent. */
 export async function ancestors(pageId: string) {
   const rows = await db.execute<{ id: string; title: string; icon: string | null; kind: string; depth: number }>(sql`
     WITH RECURSIVE a AS (

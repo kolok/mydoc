@@ -1,6 +1,6 @@
 import type { DateValue, PropertyDef, PropertyValue, Row } from "./types";
 
-/** Valeur brute d'une propriété pour une ligne (gère les propriétés calculées). */
+/** Raw property value for a row (handles computed properties). */
 export function getRowValue(row: Row, prop: PropertyDef): PropertyValue {
   switch (prop.type) {
     case "title":
@@ -31,7 +31,7 @@ export function isEmptyValue(v: PropertyValue): boolean {
   return false;
 }
 
-/** Représentation texte, utilisée pour la recherche, les filtres texte et l'export. */
+/** Text representation for search, text filters, and export. */
 export function valueToText(v: PropertyValue, prop: PropertyDef): string {
   if (v === null || v === undefined) return "";
   if (prop.type === "select" || prop.type === "status") {
@@ -48,7 +48,7 @@ export function valueToText(v: PropertyValue, prop: PropertyDef): string {
   return String(v);
 }
 
-/** Normalise une valeur lors d'un changement de type de propriété. */
+/** Normalizes a value when a property type changes. */
 export function coerceValue(v: PropertyValue, to: PropertyDef): PropertyValue {
   if (v === null || v === undefined) return null;
   switch (to.type) {

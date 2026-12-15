@@ -1,43 +1,45 @@
 ---
 name: mydoc-testing
 description: >-
-  Tests et harnais agent mydoc : pnpm verify, Vitest (database-engine), Playwright E2E deux navigateurs,
-  helpers createVia/dragTo. À utiliser avant de terminer une feature UI ou après changements de comportement.
+  mydoc tests and agent harness: pnpm verify, Vitest (database-engine), Playwright E2E two browsers,
+  createVia/dragTo helpers. Use before finishing UI work or after behavior changes.
 ---
 
-# mydoc — Tests & harnais agent
+# mydoc — Tests & agent harness
 
-## Vérification standard
+## Standard verification
 
 ```bash
 pnpm verify       # typecheck + lint + vitest
-pnpm test:e2e     # Playwright (ports 3200/3201, ProConnect simulé)
+pnpm test:e2e     # Playwright (ports 3200/3201, mocked ProConnect)
 ```
 
-Le hook `Stop` (`.claude/settings.json`) exige `pnpm verify` vert avant fin de tâche agent.
+The `Stop` hook (`.claude/settings.json`) requires green `pnpm verify` before the agent finishes.
 
-## E2E — règles
+## E2E rules
 
-- Nouvelle fonctionnalité **visible** ⇒ scénario dans `tests/e2e/`
-- Utiliser les `data-testid` existants
-- Helpers : `tests/e2e/helpers.ts`
+- New **visible** feature ⇒ scenario in `tests/e2e/`
+- Use existing `data-testid` values
+- Helpers: `tests/e2e/helpers.ts`
 
 | Helper | Usage |
 |--------|--------|
-| `createVia(page, trigger)` | Création qui navigue vers une nouvelle page |
-| `dragTo(page, from, to)` | DnD dnd-kit (mouvements souris réels) |
-| `newPage`, `openPage` | Arbre / titres |
-| `waitEditorSynced` | Collab éditeur prête |
+| `createVia(page, trigger)` | Create flow that navigates to a new page |
+| `dragTo(page, from, to)` | dnd-kit DnD (real mouse moves) |
+| `newPage`, `openPage` | Tree / titles |
+| `waitEditorSynced` | Editor collab ready |
 
-## Unitaires
+E2E assertions should use **English** UI labels (matching seed and copy).
 
-- Cible principale : `src/lib/database-engine/**/*.test.ts` (ou co-localisés)
-- Lancer : `pnpm test` / `pnpm test:watch`
+## Unit tests
 
-## Post-édition
+- Primary target: `src/lib/database-engine/**/*.test.ts` (or co-located)
+- Run: `pnpm test` / `pnpm test:watch`
 
-Hook `PostToolUse` : prettier + eslint --fix sur chaque fichier édité.
+## Post-edit
 
-## Avant de déclarer une tâche UI terminée
+`PostToolUse` hook: prettier + eslint --fix on each edited file.
 
-Lancer `pnpm test:e2e` (cf. `CLAUDE.md`).
+## Before marking UI work done
+
+Run `pnpm test:e2e` (see `CLAUDE.md`).

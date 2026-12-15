@@ -52,7 +52,7 @@ export function DatabaseView({ databaseId, inline = false }: { databaseId: strin
     };
   }, [data, view, databaseId, workspaceId, mutations, updateConfig]);
 
-  if (error) return <div className="py-4 text-sm text-muted-foreground">Base de données inaccessible.</div>;
+  if (error) return <div className="py-4 text-sm text-muted-foreground">Database unavailable.</div>;
   if (isLoading || !ctx || !view) return <div className="h-32 animate-pulse rounded bg-muted/50" />;
 
   return (
@@ -80,7 +80,7 @@ export function DatabaseView({ databaseId, inline = false }: { databaseId: strin
           className="gap-0 p-0 data-[side=right]:w-[min(960px,92vw)] data-[side=right]:sm:max-w-none"
           showCloseButton={false}
         >
-          <SheetTitle className="sr-only">Aperçu</SheetTitle>
+          <SheetTitle className="sr-only">Peek</SheetTitle>
           {peekId && (
             <div className="flex h-full flex-col" data-testid="row-peek">
               <div className="flex h-11 shrink-0 items-center gap-1 px-3">
@@ -88,14 +88,14 @@ export function DatabaseView({ databaseId, inline = false }: { databaseId: strin
                   type="button"
                   onClick={() => setPeekId(null)}
                   className="flex size-7 items-center justify-center rounded-md notion-hover"
-                  aria-label="Fermer"
+                  aria-label="Close"
                 >
                   <X className="size-4" />
                 </button>
                 <Link
                   href={`/${workspaceId}/${peekId}`}
                   className="flex size-7 items-center justify-center rounded-md notion-hover"
-                  title="Ouvrir en pleine page"
+                  title="Open as full page"
                 >
                   <Maximize2 className="size-4" />
                 </Link>
@@ -122,8 +122,8 @@ function InlineTitle({ databaseId, title, icon }: { databaseId: string; title: s
       <input
         key={title}
         defaultValue={title}
-        placeholder="Sans titre"
-        aria-label="Titre de la base"
+        placeholder="Untitled"
+        aria-label="Database title"
         className="min-w-0 flex-1 bg-transparent text-xl font-bold outline-none placeholder:text-foreground/25"
         onBlur={(e) => e.target.value !== title && update.mutate({ id: databaseId, patch: { title: e.target.value } })}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}

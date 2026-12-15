@@ -1,4 +1,4 @@
-/** Environnement isolé des tests E2E : base dédiée, ports dédiés, ProConnect simulé. */
+/** Isolated E2E environment: dedicated DB, ports, and mocked ProConnect. */
 export const E2E_PORT = 3200;
 export const E2E_COLLAB_PORT = 3201;
 export const MOCK_OIDC_PORT = 3299;

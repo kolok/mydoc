@@ -29,7 +29,7 @@ export function BoardView({ search }: { search: string }) {
   if (!groupProp) {
     return (
       <div className="py-8 text-center text-sm text-muted-foreground">
-        Choisissez une propriété de regroupement dans les paramètres de la vue.
+        Choose a group-by property in the view settings.
       </div>
     );
   }
@@ -120,7 +120,7 @@ function Column({ group, groupPropId, canEdit }: { group: Group; groupPropId: st
           className="flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-faint notion-hover"
           data-testid="board-new"
         >
-          <Plus className="size-4" /> Nouvelle page
+          <Plus className="size-4" /> New page
         </button>
       )}
     </div>

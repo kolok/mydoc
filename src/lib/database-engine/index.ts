@@ -8,12 +8,12 @@ import type { PropertyDef, Row, ViewConfig } from "./types";
 import { filterRows } from "./filter";
 import { sortRows } from "./sort";
 
-/** Pipeline complet d'une vue : filtres → recherche → tris. */
+/** Full view pipeline: filters → search → sorts. */
 export function applyView(rows: Row[], props: PropertyDef[], config: ViewConfig, search?: string): Row[] {
   return sortRows(filterRows(rows, config.filters ?? [], props, search), config.sorts ?? [], props);
 }
 
-/** Propriétés visibles d'une vue dans l'ordre (le titre est toujours premier). */
+/** Visible properties for a view in order (title is always first). */
 export function visibleProperties(props: PropertyDef[], config: ViewConfig): PropertyDef[] {
   const order = config.propertyOrder ?? [];
   const hidden = new Set(config.hiddenProperties ?? []);

@@ -20,7 +20,7 @@ import {
   startOfWeek,
   subMonths,
 } from "date-fns";
-import { fr } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { getRowValue, isDateValue, type Row } from "@/lib/database-engine";
@@ -63,9 +63,7 @@ export function CalendarView({ search }: { search: string }) {
 
   if (!dateProp)
     return (
-      <div className="py-8 text-center text-sm text-muted-foreground">
-        Ajoutez une propriété Date pour utiliser le calendrier.
-      </div>
+      <div className="py-8 text-center text-sm text-muted-foreground">Add a Date property to use the calendar.</div>
     );
 
   const onDragEnd = (e: DragEndEvent) => {
@@ -77,7 +75,7 @@ export function CalendarView({ search }: { search: string }) {
   return (
     <div className="pt-2" data-testid="calendar-view">
       <div className="flex items-center gap-2 pb-2">
-        <h3 className="flex-1 text-base font-semibold capitalize">{format(month, "MMMM yyyy", { locale: fr })}</h3>
+        <h3 className="flex-1 text-base font-semibold capitalize">{format(month, "MMMM yyyy", { locale: enUS })}</h3>
         <button
           type="button"
           className="rounded px-2 py-0.5 text-sm notion-hover"
@@ -87,7 +85,7 @@ export function CalendarView({ search }: { search: string }) {
         </button>
         <button
           type="button"
-          aria-label="Mois précédent"
+          aria-label="Previous month"
           className="rounded p-1 notion-hover"
           onClick={() => setMonth((m) => subMonths(m, 1))}
         >
@@ -95,7 +93,7 @@ export function CalendarView({ search }: { search: string }) {
         </button>
         <button
           type="button"
-          aria-label="Mois suivant"
+          aria-label="Next month"
           className="rounded p-1 notion-hover"
           onClick={() => setMonth((m) => addMonths(m, 1))}
         >
@@ -164,7 +162,7 @@ function Day({
           <button
             type="button"
             onClick={onAdd}
-            aria-label="Ajouter"
+            aria-label="Add"
             className="invisible rounded p-0.5 text-faint group-hover/day:visible hover:bg-hover"
           >
             <Plus className="size-3.5" />

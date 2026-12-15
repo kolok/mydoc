@@ -19,22 +19,22 @@ export const OPERATORS_BY_TYPE: Record<PropertyType, FilterOperator[]> = {
 };
 
 export const OPERATOR_LABELS: Record<FilterOperator, string> = {
-  contains: "contient",
-  not_contains: "ne contient pas",
-  equals: "est",
-  not_equals: "n'est pas",
-  starts_with: "commence par",
-  ends_with: "finit par",
+  contains: "contains",
+  not_contains: "does not contain",
+  equals: "is",
+  not_equals: "is not",
+  starts_with: "starts with",
+  ends_with: "ends with",
   gt: ">",
   lt: "<",
   gte: "≥",
   lte: "≤",
-  before: "avant",
-  after: "après",
-  is_checked: "est coché",
-  is_not_checked: "n'est pas coché",
-  is_empty: "est vide",
-  is_not_empty: "n'est pas vide",
+  before: "before",
+  after: "after",
+  is_checked: "is checked",
+  is_not_checked: "is not checked",
+  is_empty: "is empty",
+  is_not_empty: "is not empty",
 };
 
 export function operatorNeedsValue(op: FilterOperator): boolean {
@@ -56,7 +56,7 @@ export function matchesFilter(row: Row, filter: Filter, prop: PropertyDef): bool
   if (op === "is_not_checked") return raw !== true;
 
   const fv = filter.value;
-  // Un filtre sans valeur ne restreint rien (comme Notion pendant la saisie).
+  // A filter without a value does not restrict (like Notion while typing).
   if (fv === undefined || fv === null || fv === "") return true;
 
   switch (prop.type) {
@@ -114,7 +114,7 @@ export function matchesFilter(row: Row, filter: Filter, prop: PropertyDef): bool
   }
 }
 
-/** Applique tous les filtres (ET logique) + une recherche plein texte optionnelle. */
+/** Applies all filters (AND) + optional full-text search. */
 export function filterRows(rows: Row[], filters: Filter[], props: PropertyDef[], search?: string): Row[] {
   const byId = new Map(props.map((p) => [p.id, p]));
   const q = search?.trim().toLowerCase();

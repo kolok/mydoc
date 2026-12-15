@@ -6,7 +6,7 @@ import { positionAfter, positionBetween, positionForIndex } from "@/lib/ordering
 import { roleAllows } from "@/lib/permissions";
 
 describe("ordre fractionnaire", () => {
-  it("insère entre deux positions", () => {
+  it("inserts between two positions", () => {
     const a = positionAfter(null);
     const c = positionAfter(a);
     const b = positionBetween(a, c);
@@ -22,7 +22,7 @@ describe("ordre fractionnaire", () => {
 });
 
 describe("permissions", () => {
-  it("hiérarchie des rôles", () => {
+  it("role hierarchy", () => {
     expect(roleAllows("viewer", "read")).toBe(true);
     expect(roleAllows("viewer", "edit")).toBe(false);
     expect(roleAllows("editor", "edit")).toBe(true);

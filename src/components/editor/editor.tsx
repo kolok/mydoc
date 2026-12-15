@@ -2,7 +2,7 @@
 import "@blocknote/core/style.css";
 import "@blocknote/mantine/style.css";
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from "@blocknote/core";
-import { fr } from "@blocknote/core/locales";
+import { en } from "@blocknote/core/locales";
 import { CollaborationExtension } from "@blocknote/core/yjs";
 import { BlockNoteView } from "@blocknote/mantine";
 import {
@@ -36,7 +36,7 @@ async function uploadFile(file: File) {
   const body = new FormData();
   body.append("file", file);
   const res = await fetch("/api/upload", { method: "POST", body });
-  if (!res.ok) throw new Error("Échec de l'envoi du fichier");
+  if (!res.ok) throw new Error("File upload failed");
   const { url } = (await res.json()) as { url: string };
   return url;
 }
@@ -80,8 +80,8 @@ function EditorInner({
     {
       schema,
       dictionary: {
-        ...fr,
-        placeholders: { ...fr.placeholders, default: "Écrivez quelque chose, ou tapez « / » pour les commandes…" },
+        ...en,
+        placeholders: { ...en.placeholders, default: "Write something, or type '/' for commands…" },
       },
       uploadFile,
       extensions: [
@@ -98,7 +98,7 @@ function EditorInner({
   const customItems = (e: MyEditor): DefaultReactSuggestionItem[] => [
     {
       title: "Page",
-      subtext: "Intégrer une sous-page dans cette page",
+      subtext: "Embed a sub-page in this page",
       aliases: ["page", "sous-page", "subpage"],
       group: "Pages",
       icon: <FileText size={18} />,
@@ -109,8 +109,8 @@ function EditorInner({
       },
     },
     {
-      title: "Base de données intégrée",
-      subtext: "Tableau, tableau Kanban, calendrier…",
+      title: "Embedded database",
+      subtext: "Table, Kanban board, calendar…",
       aliases: ["database", "base", "table", "bdd", "db", "kanban"],
       group: "Pages",
       icon: <Table2 size={18} />,

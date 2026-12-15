@@ -4,8 +4,8 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fetchProConnectUserInfo } from "@/lib/auth/proconnect";
 
-/** Faux ProConnect qui renvoie un userinfo signé (application/jwt), comme le vrai. */
-describe("ProConnect : userinfo signé", () => {
+/** Fake ProConnect returning signed userinfo (application/jwt), like production. */
+describe("ProConnect: signed userinfo", () => {
   let server: Server;
   let base = "";
   let forgedWithOtherKey = false;
@@ -49,18 +49,18 @@ describe("ProConnect : userinfo signé", () => {
   });
   afterAll(() => server.close());
 
-  it("vérifie la signature et mappe le profil", async () => {
+  it("verifies the signature and maps the profile", async () => {
     const u = await fetchProConnectUserInfo(`${base}/.well-known/openid-configuration`, "good-token");
     expect(u).toMatchObject({ sub: "sub-42", email: "agent@gouv.fr", name: "Ada Lovelace", siret: "110" });
   });
 
-  it("rejette un userinfo signé par une autre clé", async () => {
+  it("rejects userinfo signed with another key", async () => {
     forgedWithOtherKey = true;
     await expect(fetchProConnectUserInfo(`${base}/.well-known/openid-configuration`, "good-token")).rejects.toThrow();
     forgedWithOtherKey = false;
   });
 
-  it("échoue avec un jeton invalide", async () => {
+  it("fails with an invalid token", async () => {
     await expect(fetchProConnectUserInfo(`${base}/.well-known/openid-configuration`, "bad")).rejects.toThrow(/401/);
   });
 });

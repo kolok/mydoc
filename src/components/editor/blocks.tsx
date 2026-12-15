@@ -18,7 +18,7 @@ function PageLinkView({ pageId }: { pageId: string }) {
   if (!page) {
     return (
       <div className="flex h-7 items-center px-0.5 text-sm text-muted-foreground line-through">
-        Page supprimée ou inaccessible
+        Page deleted or inaccessible
       </div>
     );
   }
@@ -62,7 +62,7 @@ function MentionView({ pageId }: { pageId: string }) {
     >
       <PageIcon icon={page?.icon} kind={page?.kind} size={15} className="self-center" />
       <span className="border-b border-foreground/20 font-medium">
-        {page ? pageTitle(page.title) : "Page inaccessible"}
+        {page ? pageTitle(page.title) : "Page unavailable"}
       </span>
     </Link>
   );

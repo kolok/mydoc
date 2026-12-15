@@ -39,7 +39,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
               <input
                 key={prop.name}
                 defaultValue={prop.name}
-                aria-label="Nom de la propriété"
+                aria-label="Property name"
                 className="m-1 h-7 rounded border border-input bg-muted px-2 text-sm outline-none"
                 onBlur={(e) =>
                   e.target.value.trim() &&
@@ -76,8 +76,8 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                   }
                   className="h-7 rounded border border-input bg-background px-1 text-sm"
                 >
-                  <option value="number">Nombre</option>
-                  <option value="percent">Pourcentage</option>
+                  <option value="number">Number</option>
+                  <option value="percent">Percent</option>
                   <option value="euro">Euro</option>
                   <option value="dollar">Dollar</option>
                 </select>
@@ -85,7 +85,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
             )}
             {canEdit && prop.type === "relation" && (
               <div className="flex items-center gap-2 px-2 py-1 text-sm">
-                <span className="shrink-0">Base liée</span>
+                <span className="shrink-0">Linked database</span>
                 <select
                   value={prop.config.relationDatabaseId ?? ""}
                   onChange={(e) =>
@@ -96,7 +96,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                   }
                   className="h-7 min-w-0 flex-1 rounded border border-input bg-background px-1 text-sm"
                 >
-                  <option value="">Choisir…</option>
+                  <option value="">Choose…</option>
                   {databases.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.id === databaseId ? `${pageTitle(d.title)} (cette base)` : pageTitle(d.title)}
@@ -113,7 +113,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                 close();
               }}
             >
-              Tri croissant
+              Sort ascending
             </MenuButton>
             <MenuButton
               icon={<ArrowDown className="size-4" />}
@@ -122,7 +122,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                 close();
               }}
             >
-              Tri décroissant
+              Sort descending
             </MenuButton>
             <MenuButton
               icon={<Filter className="size-4" />}
@@ -136,7 +136,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                 close();
               }}
             >
-              Filtrer
+              Filter
             </MenuButton>
             {prop.type !== "title" && (
               <MenuButton
@@ -146,7 +146,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                   close();
                 }}
               >
-                Masquer dans la vue
+                Hide in view
               </MenuButton>
             )}
             {canEdit && prop.type !== "title" && (
@@ -161,17 +161,17 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                     close();
                   }}
                 >
-                  Supprimer la propriété
+                  Delete property
                 </MenuButton>
               </>
             )}
-            <div className="px-2 pt-1 pb-0.5 text-[11px] text-faint">{data.rows.length} lignes</div>
+            <div className="px-2 pt-1 pb-0.5 text-[11px] text-faint">{data.rows.length} rows</div>
           </>
         )}
         {panel === "type" && (
           <>
             <MenuButton icon={<ChevronLeft className="size-4" />} onClick={() => setPanel("main")}>
-              Type de propriété
+              Property type
             </MenuButton>
             <MenuSeparator />
             <TypeList current={prop.type} onSelect={setType} />
@@ -201,7 +201,7 @@ export function TypeList({ current, onSelect }: { current?: PropertyType; onSele
   );
 }
 
-/** Bouton « + » pour ajouter une propriété (choix du type puis nom par défaut). */
+/** « + » button to add a property (pick type then default name). */
 export function AddPropertyButton({ trigger }: { trigger: React.ReactElement }) {
   const { mutations } = useDb();
   const [open, setOpen] = useState(false);

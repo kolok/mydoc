@@ -35,7 +35,7 @@ export function ancestorIds(pages: SidebarPage[], id: string): string[] {
   return out;
 }
 
-/** Zone de dépôt selon la position verticale du pointeur dans la ligne cible. */
+/** Drop zone from vertical pointer position on the target row. */
 export function dropPositionFor(
   pointerY: number,
   rect: { top: number; height: number },

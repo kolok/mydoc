@@ -32,7 +32,7 @@ export function GalleryView({ search }: { search: string }) {
           onClick={() => mutations.addRow.mutate({})}
           className="flex min-h-[200px] items-center justify-center gap-1.5 rounded-md text-sm text-faint ring-1 ring-foreground/10 notion-hover"
         >
-          <Plus className="size-4" /> Nouvelle page
+          <Plus className="size-4" /> New page
         </button>
       )}
     </div>

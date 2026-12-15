@@ -17,20 +17,20 @@ import {
 import type { PropertyType } from "@/lib/database-engine";
 
 export const PROPERTY_META: Record<PropertyType, { label: string; icon: LucideIcon }> = {
-  title: { label: "Titre", icon: Type },
-  text: { label: "Texte", icon: Text },
-  number: { label: "Nombre", icon: Hash },
-  select: { label: "Sélection", icon: CircleDot },
-  multi_select: { label: "Sélection multiple", icon: List },
-  status: { label: "Statut", icon: Loader },
+  title: { label: "Title", icon: Type },
+  text: { label: "Text", icon: Text },
+  number: { label: "Number", icon: Hash },
+  select: { label: "Select", icon: CircleDot },
+  multi_select: { label: "Multi-select", icon: List },
+  status: { label: "Status", icon: Loader },
   date: { label: "Date", icon: Calendar },
-  checkbox: { label: "Case à cocher", icon: CheckSquare },
+  checkbox: { label: "Checkbox", icon: CheckSquare },
   url: { label: "URL", icon: Link2 },
   email: { label: "E-mail", icon: AtSign },
-  person: { label: "Personne", icon: User },
+  person: { label: "Person", icon: User },
   relation: { label: "Relation", icon: ArrowUpRight },
-  created_time: { label: "Date de création", icon: Clock },
-  last_edited_time: { label: "Dernière modification", icon: Clock },
+  created_time: { label: "Created time", icon: Clock },
+  last_edited_time: { label: "Last edited time", icon: Clock },
 };
 
 export function PropertyIcon({ type, className }: { type: PropertyType; className?: string }) {

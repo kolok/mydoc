@@ -61,7 +61,7 @@ export const page = pgTable(
     icon: text("icon"),
     coverUrl: text("cover_url"),
     position: text("position").notNull(),
-    /** Valeurs des propriétés quand la page est une ligne de base de données. */
+    /** Property values when the page is a database row. */
     properties: jsonb("properties").$type<Record<string, PropertyValue>>().notNull().default({}),
     fullWidth: text("full_width").$type<"0" | "1">().notNull().default("0"),
     archivedAt: timestamp("archived_at"),

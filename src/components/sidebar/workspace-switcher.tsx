@@ -55,21 +55,21 @@ export function WorkspaceSwitcher() {
         ))}
         <DropdownMenuItem
           onClick={async () => {
-            const name = prompt("Nom du nouvel espace de travail");
+            const name = prompt("New workspace name");
             if (!name) return;
             const ws = await createWorkspace(name);
             router.push(`/${ws.id}`);
           }}
         >
-          <Plus /> Créer un espace de travail
+          <Plus /> Create workspace
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={openSettings}>
-          <Settings /> Paramètres et membres
+          <Settings /> Settings and members
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
           {resolvedTheme === "dark" ? <Sun /> : <Moon />}
-          {resolvedTheme === "dark" ? "Thème clair" : "Thème sombre"}
+          {resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -80,7 +80,7 @@ export function WorkspaceSwitcher() {
             router.refresh();
           }}
         >
-          <LogOut /> Se déconnecter
+          <LogOut /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

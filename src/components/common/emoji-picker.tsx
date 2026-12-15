@@ -15,7 +15,7 @@ export function EmojiPicker({ onSelect, onRemove }: { onSelect: (emoji: string) 
             className="notion-hover rounded px-1.5 py-0.5 text-muted-foreground"
             onClick={() => onSelect(randomEmoji())}
           >
-            Aléatoire
+            Random
           </button>
           {onRemove && (
             <button
@@ -23,27 +23,27 @@ export function EmojiPicker({ onSelect, onRemove }: { onSelect: (emoji: string) 
               className="notion-hover rounded px-1.5 py-0.5 text-muted-foreground"
               onClick={onRemove}
             >
-              Retirer
+              Remove
             </button>
           )}
         </div>
       </div>
       <Frimousse.Root
         className="isolate flex h-[320px] w-full flex-col"
-        locale="fr"
+        locale="en"
         columns={12}
         onEmojiSelect={(e) => onSelect(e.emoji)}
       >
         <Frimousse.Search
-          placeholder="Filtrer…"
+          placeholder="Filter…"
           className="z-10 mx-2 mt-2 h-7 appearance-none rounded-md border border-input bg-muted px-2 text-sm outline-none"
         />
         <Frimousse.Viewport className="relative flex-1 outline-hidden">
           <Frimousse.Loading className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-            Chargement…
+            Loading…
           </Frimousse.Loading>
           <Frimousse.Empty className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-            Aucun emoji
+            No emoji
           </Frimousse.Empty>
           <Frimousse.List
             className="select-none pb-1.5"

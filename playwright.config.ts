@@ -14,7 +14,7 @@ export default defineConfig({
     baseURL: BASE_URL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    locale: "fr-FR",
+    locale: "en-US",
   },
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
