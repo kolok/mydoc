@@ -2,6 +2,7 @@
 
 Clone de Notion : pages imbriquées, éditeur par blocs collaboratif, bases de données dont chaque ligne est une page.
 Lire aussi `AGENTS.md` (règles Next.js 16 : la doc de la version installée est dans `node_modules/next/dist/docs/`).
+Skills projet par techno : `.claude/skills/` (point d'entrée `mydoc-overview`).
 
 ## Stack (ne pas réinventer)
 - Next.js 16 App Router (`cacheComponents` désactivé volontairement : app 100 % authentifiée), `src/proxy.ts` (ex-middleware).
