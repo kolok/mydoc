@@ -18,11 +18,11 @@ description: >-
 
 ## Required patterns
 
-| Situation | Pattern |
-|-----------|---------|
-| Child composition | `render={<button .../>}` — **not** `asChild` |
-| Trigger that is not a `<button>` | `nativeButton={false}` |
-| `DropdownMenuLabel` | Must be inside a `DropdownMenuGroup` |
+| Situation                        | Pattern                                      |
+| -------------------------------- | -------------------------------------------- |
+| Child composition                | `render={<button .../>}` — **not** `asChild` |
+| Trigger that is not a `<button>` | `nativeButton={false}`                       |
+| `DropdownMenuLabel`              | Must be inside a `DropdownMenuGroup`         |
 
 ## Reference
 

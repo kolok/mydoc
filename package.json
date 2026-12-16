@@ -17,11 +17,14 @@
     "db:reset": "tsx scripts/reset-db.ts && drizzle-kit migrate && tsx scripts/seed.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint src collab scripts tests",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"collab/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.ts\"",
+    "lint:fix": "eslint --fix src collab scripts tests",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test"
+    "verify": "pnpm typecheck && pnpm format:check && pnpm lint && pnpm test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -82,7 +85,13 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mjs,cjs,js,css,json,md,yml,yaml}": "prettier --write --ignore-unknown",
+    "*.{ts,tsx}": "eslint --fix"
   },
   "packageManager": "pnpm@11.2.2"
 }

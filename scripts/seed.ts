@@ -135,9 +135,7 @@ export async function seed() {
       },
     })),
   );
-  await db
-    .insert(page)
-    .values({ workspaceId: ws, title: "Meeting notes", icon: "📝", position: p3, createdBy: u.id });
+  await db.insert(page).values({ workspaceId: ws, title: "Meeting notes", icon: "📝", position: p3, createdBy: u.id });
   console.log(`Seed OK — sign in with ${DEMO.email} / ${DEMO.password}`);
 }
 

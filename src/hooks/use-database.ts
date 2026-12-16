@@ -94,8 +94,7 @@ export function useDatabaseMutations(databaseId: string) {
   const deleteRows = useMutation({
     mutationFn: archiveRows,
     onMutate: (ids) => set((d) => ({ ...d, rows: d.rows.filter((r) => !ids.includes(r.id)) })),
-    onSuccess: (_r, ids) =>
-      toast(`${ids.length > 1 ? `${ids.length} rows moved` : "Row moved"} to trash`),
+    onSuccess: (_r, ids) => toast(`${ids.length > 1 ? `${ids.length} rows moved` : "Row moved"} to trash`),
     onSettled: () => qc.invalidateQueries({ queryKey: ["trash"] }),
     onError,
   });

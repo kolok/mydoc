@@ -14,12 +14,12 @@ description: >-
 
 ## Key files
 
-| Role | Path |
-|------|------|
-| Proxy (ex-middleware) | `src/proxy.ts` |
-| DAL / guards | `src/server/dal.ts` (`requireUser`, `requireWorkspace`, `requirePage`) |
-| Server actions | `src/server/actions/*.ts` |
-| Non-exposed server helpers | `src/server/*.ts` (not in a `"use server"` file) |
+| Role                       | Path                                                                   |
+| -------------------------- | ---------------------------------------------------------------------- |
+| Proxy (ex-middleware)      | `src/proxy.ts`                                                         |
+| DAL / guards               | `src/server/dal.ts` (`requireUser`, `requireWorkspace`, `requirePage`) |
+| Server actions             | `src/server/actions/*.ts`                                              |
+| Non-exposed server helpers | `src/server/*.ts` (not in a `"use server"` file)                       |
 
 ## Server actions
 

@@ -10,9 +10,13 @@ description: >-
 ## Standard verification
 
 ```bash
-pnpm verify       # typecheck + lint + vitest
+make check        # same as pnpm verify (CI uses make targets)
+pnpm verify       # typecheck + format:check + lint + vitest
+make fix          # prettier --write + eslint --fix
 pnpm test:e2e     # Playwright (ports 3200/3201, mocked ProConnect)
 ```
+
+Husky **pre-commit** runs `lint-staged` (prettier + eslint --fix on staged files).
 
 The `Stop` hook (`.claude/settings.json`) requires green `pnpm verify` before the agent finishes.
 
@@ -22,12 +26,12 @@ The `Stop` hook (`.claude/settings.json`) requires green `pnpm verify` before th
 - Use existing `data-testid` values
 - Helpers: `tests/e2e/helpers.ts`
 
-| Helper | Usage |
-|--------|--------|
+| Helper                     | Usage                                    |
+| -------------------------- | ---------------------------------------- |
 | `createVia(page, trigger)` | Create flow that navigates to a new page |
-| `dragTo(page, from, to)` | dnd-kit DnD (real mouse moves) |
-| `newPage`, `openPage` | Tree / titles |
-| `waitEditorSynced` | Editor collab ready |
+| `dragTo(page, from, to)`   | dnd-kit DnD (real mouse moves)           |
+| `newPage`, `openPage`      | Tree / titles                            |
+| `waitEditorSynced`         | Editor collab ready                      |
 
 E2E assertions should use **English** UI labels (matching seed and copy).
 
@@ -38,7 +42,7 @@ E2E assertions should use **English** UI labels (matching seed and copy).
 
 ## Post-edit
 
-`PostToolUse` hook: prettier + eslint --fix on each edited file.
+`PostToolUse` hook: prettier + eslint --fix on each edited file. Editor: `.vscode/settings.json` (format on save).
 
 ## Before marking UI work done
 

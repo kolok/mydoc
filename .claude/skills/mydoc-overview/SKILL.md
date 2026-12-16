@@ -31,14 +31,14 @@ Demo account: `demo@mydoc.local` / `motdepasse123`
 
 ## Skills by technology (`.claude/skills/`)
 
-| Skill | Area |
-|-------|------|
-| `mydoc-nextjs` | App Router, proxy, server actions, DAL |
-| `mydoc-auth-proconnect` | better-auth, ProConnect |
-| `mydoc-blocknote-collab` | BlockNote, Yjs, Hocuspocus |
-| `mydoc-databases` | Drizzle, database-engine, views |
-| `mydoc-ui-shadcn` | Base UI, shadcn |
-| `mydoc-testing` | verify, Vitest, Playwright |
+| Skill                    | Area                                   |
+| ------------------------ | -------------------------------------- |
+| `mydoc-nextjs`           | App Router, proxy, server actions, DAL |
+| `mydoc-auth-proconnect`  | better-auth, ProConnect                |
+| `mydoc-blocknote-collab` | BlockNote, Yjs, Hocuspocus             |
+| `mydoc-databases`        | Drizzle, database-engine, views        |
+| `mydoc-ui-shadcn`        | Base UI, shadcn                        |
+| `mydoc-testing`          | verify, Vitest, Playwright             |
 
 Load the skill that matches the task before implementing.
 

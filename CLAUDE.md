@@ -7,6 +7,7 @@ Also read `AGENTS.md` (Next.js 16 rules: installed docs live in `node_modules/ne
 Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
 
 ## Stack (do not reinvent)
+
 - Next.js 16 App Router (`cacheComponents` intentionally off: fully authenticated app), `src/proxy.ts` (formerly middleware).
 - Auth: better-auth (`src/lib/auth/server.ts`) + ProConnect via `genericOAuth` → `signIn.social({ provider: "proconnect" })`,
   callback `/api/auth/callback/proconnect`. ProConnect userinfo is a **signed JWT**: `src/lib/auth/proconnect.ts`.
@@ -19,6 +20,7 @@ Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
 - Tables/DnD: TanStack Table not required for now; DnD = dnd-kit; ordering = `fractional-indexing` (`src/lib/ordering.ts`).
 
 ## Architecture
+
 - `src/lib/database-engine/`: **pure** database logic (filters, sorts, groups, coercion). Every addition here needs a unit test.
 - `src/server/actions/*.ts`: server actions (`"use server"`). Each action validates with zod and calls the DAL
   (`src/server/dal.ts`: `requireUser` / `requireWorkspace` / `requirePage`). Export **only** client-callable functions:
@@ -27,16 +29,19 @@ Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
 - A database row = a `page` with `parentKind = "database"`; values in `page.properties[propertyId]`.
 
 ## Commands
-| Purpose | Command |
-|---|---|
-| Postgres dev (5442) + test (5443) | `pnpm db:up` |
-| Migrations | `pnpm db:generate` (after schema change) then `pnpm db:migrate` |
-| Demo data | `pnpm db:seed` → `demo@mydoc.local` / `motdepasse123` |
-| Dev (web :3100 + collab :3101) | `pnpm dev` |
-| Quick check | `pnpm verify` (typecheck + lint + vitest) |
-| E2E (dedicated DB, ports 3200/3201, mocked ProConnect) | `pnpm test:e2e` |
+
+| Purpose                                                | Command                                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Postgres dev (5442) + test (5443)                      | `pnpm db:up`                                                             |
+| Migrations                                             | `pnpm db:generate` (after schema change) then `pnpm db:migrate`          |
+| Demo data                                              | `pnpm db:seed` → `demo@mydoc.local` / `motdepasse123`                    |
+| Dev (web :3100 + collab :3101)                         | `pnpm dev`                                                               |
+| Quick check                                            | `pnpm verify` or `make check` (typecheck + format-check + lint + vitest) |
+| Auto-fix (prettier + eslint)                           | `make fix`                                                               |
+| E2E (dedicated DB, ports 3200/3201, mocked ProConnect) | `pnpm test:e2e`                                                          |
 
 ## Agent harness
+
 - `PostToolUse` hook: prettier + eslint --fix on each edited file; ESLint errors are returned to the agent.
 - `Stop` hook: `pnpm verify` must pass before handing back.
 - Any new visible feature ⇒ a Playwright scenario in `tests/e2e/` (use `data-testid` values and

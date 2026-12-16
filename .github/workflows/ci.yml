@@ -13,7 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
+      - run: make format-check
+      - run: make lint
+      - run: make typecheck
+      - run: make test
 
   e2e:
     runs-on: ubuntu-latest

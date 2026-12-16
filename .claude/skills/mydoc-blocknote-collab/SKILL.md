@@ -13,11 +13,11 @@ description: >-
 
 ## Files
 
-| Role | Path |
-|------|--------|
+| Role                                    | Path                               |
+| --------------------------------------- | ---------------------------------- |
 | Custom blocks (`/page`, database, etc.) | `src/components/editor/blocks.tsx` |
-| Realtime server | `collab/server.ts` |
-| Persistence | `page_doc` table |
+| Realtime server                         | `collab/server.ts`                 |
+| Persistence                             | `page_doc` table                   |
 
 ## Collaboration
 

@@ -1,6 +1,11 @@
-drizzle
+node_modules
 .next
 .next-e2e
-node_modules
+.next-build
+out
+build
+coverage
 pnpm-lock.yaml
-src/components/ui
+playwright-report
+test-results
+uploads

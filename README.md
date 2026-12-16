@@ -25,6 +25,7 @@ pnpm dev                        # http://localhost:3100 — demo@mydoc.local / m
 4. In production, `ENABLE_PASSWORD_AUTH=false` to allow only ProConnect.
 
 ## Features
+
 - Sidebar: page tree (drag-and-drop to reorder/nest), favorites, trash, workspaces, members and roles.
 - Pages: emoji icon, cover, title, full width, breadcrumbs, ⌘K full-text search.
 - BlockNote editor: English slash menu, sub-pages `/page`, embedded databases, mentions `@`, images.
@@ -33,10 +34,12 @@ pnpm dev                        # http://localhost:3100 — demo@mydoc.local / m
   table / Kanban / list / gallery / calendar views, row side peek.
 
 ## Production
+
 Two processes: `next start` and `tsx collab/server.ts`. Serve the collab server **on the same site** as the app
 (e.g. `wss://app.example.com/collab` via reverse proxy): it authenticates with the session cookie.
 Replace local `/uploads` storage with object storage (S3) in `src/app/api/upload/route.ts`.
 
 ## Tests
+
 `pnpm verify` (types, lint, unit) and `pnpm test:e2e` (Playwright: pages, databases, two-browser collaboration,
 ProConnect sign-in against a mock OIDC provider). See `CLAUDE.md` for the agent harness.
