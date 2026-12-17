@@ -2,7 +2,16 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { formatDistanceToNow } from "date-fns";
 import { enUS } from "date-fns/locale";
-import { ChevronsRight, Copy, Link as LinkIcon, MoreHorizontal, MoveHorizontal, Star, Trash2 } from "lucide-react";
+import {
+  ChevronsRight,
+  Copy,
+  Link as LinkIcon,
+  MessageSquare,
+  MoreHorizontal,
+  MoveHorizontal,
+  Star,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { PageIcon, pageTitle } from "@/components/common/page-icon";
@@ -20,7 +29,16 @@ import { usePageMutations, type PageDetail } from "@/hooks/queries";
 import { useCollaborators } from "@/lib/collab/client";
 import { cn } from "@/lib/utils";
 
-export function Topbar({ detail, provider }: { detail: PageDetail; provider: HocuspocusProvider | null }) {
+export function Topbar({
+  detail,
+  provider,
+  comments,
+}: {
+  detail: PageDetail;
+  provider: HocuspocusProvider | null;
+  /** Comments panel toggle (absent for database pages). */
+  comments?: { open: boolean; count: number; toggle: () => void };
+}) {
   const { workspaceId, sidebarOpen, toggleSidebar, openSettings } = useShell();
   const m = usePageMutations(workspaceId);
   const { page } = detail;
@@ -79,6 +97,23 @@ export function Topbar({ detail, provider }: { detail: PageDetail; provider: Hoc
       <button type="button" onClick={openSettings} className="rounded-md px-2 py-1 notion-hover">
         Partager
       </button>
+      {comments && (
+        <button
+          type="button"
+          title={comments.open ? "Hide comments" : "View all comments"}
+          aria-pressed={comments.open}
+          data-testid="comments-toggle"
+          onClick={comments.toggle}
+          className={cn("flex h-7 items-center gap-1 rounded-md px-1.5 notion-hover", comments.open && "bg-accent")}
+        >
+          <MessageSquare className="size-4" />
+          {comments.count > 0 && (
+            <span className="text-xs text-muted-foreground" data-testid="comments-count">
+              {comments.count}
+            </span>
+          )}
+        </button>
+      )}
       <button
         type="button"
         title={detail.isFavorite ? "Remove from favorites" : "Add to favorites"}

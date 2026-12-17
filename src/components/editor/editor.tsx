@@ -2,6 +2,7 @@
 import "@blocknote/core/style.css";
 import "@blocknote/mantine/style.css";
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from "@blocknote/core";
+import { CommentsExtension } from "@blocknote/core/comments";
 import { en } from "@blocknote/core/locales";
 import { CollaborationExtension } from "@blocknote/core/yjs";
 import { BlockNoteView } from "@blocknote/mantine";
@@ -15,21 +16,29 @@ import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileText, Table2 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import type * as Y from "yjs";
 import { PageIcon, pageTitle } from "@/components/common/page-icon";
 import { qk, useSidebar } from "@/hooks/queries";
 import { colorForUser, useCollabProvider } from "@/lib/collab/client";
 import { FRAGMENT_NAME } from "@/lib/collab/plaintext";
 import { createPage } from "@/server/actions/pages";
+import { getMembers } from "@/server/actions/workspaces";
 import { schema, type MyEditor } from "./blocks";
+import { createThreadStore, toCommentUsers } from "./comments";
+import { CommentsPanel, OpenThreadCountReporter } from "./comments-panel";
 
 export interface EditorProps {
   pageId: string;
   workspaceId: string;
   editable: boolean;
+  /** Can add / reply to / resolve comments (workspace editors and owners). */
+  canComment: boolean;
   user: { id: string; name: string };
   onProvider?: (p: HocuspocusProvider | null) => void;
+  commentsOpen?: boolean;
+  onCommentsOpenChange?: (open: boolean) => void;
+  onOpenThreadCount?: (n: number) => void;
 }
 
 async function uploadFile(file: File) {
@@ -68,13 +77,18 @@ function EditorInner({
   pageId,
   workspaceId,
   editable,
+  canComment,
   user,
   doc,
   provider,
+  commentsOpen,
+  onCommentsOpenChange,
+  onOpenThreadCount,
 }: EditorProps & { doc: Y.Doc; provider: HocuspocusProvider }) {
   const { resolvedTheme } = useTheme();
   const qc = useQueryClient();
   const { data: sidebar } = useSidebar(workspaceId);
+  const threadStore = useMemo(() => createThreadStore(doc, user.id, canComment), [doc, user.id, canComment]);
 
   const editor = useCreateBlockNote(
     {
@@ -90,9 +104,20 @@ function EditorInner({
           user: { name: user.name, color: colorForUser(user.id) },
           provider: { awareness: provider.awareness ?? undefined },
         }),
+        CommentsExtension({
+          threadStore,
+          resolveUsers: async (ids) => {
+            const { members } = await qc.fetchQuery({
+              queryKey: qk.members(workspaceId),
+              queryFn: () => getMembers(workspaceId),
+              staleTime: 60_000,
+            });
+            return toCommentUsers(ids, members);
+          },
+        }),
       ],
     },
-    [doc, provider],
+    [doc, provider, threadStore],
   ) as MyEditor;
 
   const customItems = (e: MyEditor): DefaultReactSuggestionItem[] => [
@@ -149,6 +174,8 @@ function EditorInner({
         }
       />
       <SuggestionMenuController triggerCharacter="@" getItems={async (query) => mentionItems(query)} />
+      <OpenThreadCountReporter onChange={onOpenThreadCount} />
+      {commentsOpen && <CommentsPanel canComment={canComment} onClose={() => onCommentsOpenChange?.(false)} />}
     </BlockNoteView>
   );
 }

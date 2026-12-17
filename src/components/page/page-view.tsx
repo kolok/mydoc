@@ -24,6 +24,8 @@ export function PageView({
   const { data: sidebar } = useSidebar(workspaceId);
   const { restore } = usePageMutations(workspaceId);
   const [provider, setProvider] = useState<HocuspocusProvider | null>(null);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [openThreadCount, setOpenThreadCount] = useState(0);
 
   if (error) return <div className="p-10 text-sm text-muted-foreground">Could not load page.</div>;
   if (isLoading || !detail || !sidebar) return <PageSkeleton />;
@@ -31,6 +33,7 @@ export function PageView({
   const { page } = detail;
   const isDatabase = page.kind === "database";
   const full = page.fullWidth === "1" || (isDatabase && !peek);
+  const showComments = commentsOpen && !peek && !isDatabase;
   const contentClass = cn("mx-auto w-full", peek ? "px-12" : full ? "px-24" : "max-w-[900px] px-24");
   const focusEditor = () => {
     const el = document.querySelector<HTMLElement>(".notion-editor [contenteditable=true]");
@@ -39,8 +42,18 @@ export function PageView({
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="page-view" data-page-id={pageId}>
-      {!peek && <Topbar detail={detail} provider={provider} />}
-      <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
+      {!peek && (
+        <Topbar
+          detail={detail}
+          provider={provider}
+          comments={
+            isDatabase
+              ? undefined
+              : { open: commentsOpen, count: openThreadCount, toggle: () => setCommentsOpen((o) => !o) }
+          }
+        />
+      )}
+      <div className={cn("scrollbar-thin min-h-0 flex-1 overflow-y-auto", showComments && "pr-[360px]")}>
         {page.archivedAt && (
           <div
             className="flex items-center justify-center gap-3 bg-[#eb5757] px-4 py-2 text-sm text-white"
@@ -70,8 +83,12 @@ export function PageView({
               pageId={pageId}
               workspaceId={workspaceId}
               editable={detail.canEdit && !page.archivedAt}
+              canComment={detail.canEdit && !page.archivedAt}
               user={{ id: sidebar.user.id, name: sidebar.user.name }}
               onProvider={setProvider}
+              commentsOpen={showComments}
+              onCommentsOpenChange={setCommentsOpen}
+              onOpenThreadCount={setOpenThreadCount}
             />
           </div>
         )}

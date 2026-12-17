@@ -30,6 +30,9 @@ description: >-
 - English slash menu (BlockNote `en` locale)
 - Sub-pages `/page`, embedded databases
 - Mentions `@`, images
+- Comments: BlockNote `CommentsExtension` + `YjsThreadStore` (threads in the page Y.Doc, map `threads`,
+  persisted with `page_doc`). Helpers in `src/components/editor/comments.ts`, Notion-like panel
+  (page-level + inline threads, open/resolved) in `comments-panel.tsx`. Viewers get read-only auth.
 
 ## Production
 
