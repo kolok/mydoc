@@ -14,6 +14,7 @@ import {
   updatePage,
   type SidebarPage,
 } from "@/server/actions/pages";
+import { getMembers } from "@/server/actions/workspaces";
 
 export const qk = {
   sidebar: (ws: string) => ["sidebar", ws] as const,
@@ -28,6 +29,17 @@ export type PageDetail = Awaited<ReturnType<typeof getPageDetail>>;
 
 export function useSidebar(workspaceId: string) {
   return useQuery({ queryKey: qk.sidebar(workspaceId), queryFn: () => getSidebar(workspaceId) });
+}
+
+/** Workspace members (and pending invites), shared by the settings dialog, `@` mentions and comments. */
+export const membersQuery = (workspaceId: string) => ({
+  queryKey: qk.members(workspaceId),
+  queryFn: () => getMembers(workspaceId),
+  staleTime: 60_000,
+});
+
+export function useMembers(workspaceId: string, opts: { enabled?: boolean } = {}) {
+  return useQuery({ ...membersQuery(workspaceId), enabled: opts.enabled ?? true });
 }
 
 export function usePageDetail(pageId: string) {

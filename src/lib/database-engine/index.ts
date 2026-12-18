@@ -3,6 +3,7 @@ export * from "./values";
 export * from "./filter";
 export * from "./sort";
 export * from "./group";
+export * from "./properties";
 
 import type { PropertyDef, Row, ViewConfig } from "./types";
 import { filterRows } from "./filter";

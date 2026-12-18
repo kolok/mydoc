@@ -118,7 +118,7 @@ export function OptionPicker({
   );
 }
 
-function OptionEditor({
+export function OptionEditor({
   option,
   onChange,
   onDelete,
@@ -134,6 +134,8 @@ function OptionEditor({
           <button
             type="button"
             onClick={(e) => e.stopPropagation()}
+            aria-label={`Edit option ${option.name}`}
+            data-testid="option-edit"
             className="flex size-5 items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-hover"
           />
         }
@@ -149,11 +151,14 @@ function OptionEditor({
             onChange({ ...option, name: e.target.value.trim() })
           }
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          aria-label="Option name"
+          data-testid="option-name-input"
           className="m-1 h-7 rounded border border-input bg-muted px-2 text-sm outline-none"
         />
         <button
           type="button"
           onClick={onDelete}
+          data-testid="option-delete"
           className="flex h-7 items-center gap-2 rounded px-2 text-sm notion-hover"
         >
           <Trash2 className="size-4 text-muted-foreground" /> Delete

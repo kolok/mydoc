@@ -67,7 +67,7 @@ export function CellDisplay({
       );
     case "number":
       return typeof v === "number" ? (
-        <span className="ml-auto tabular-nums">{formatNumber(v, prop.config.numberFormat)}</span>
+        <span className={cn("tabular-nums", !wrap && "ml-auto")}>{formatNumber(v, prop.config.numberFormat)}</span>
       ) : null;
     case "select":
     case "status": {
@@ -198,7 +198,7 @@ export function PropertyCell({
     editable && "cursor-pointer",
     className,
   );
-  const empty = <span className="text-faint">{variant === "panel" ? "Vide" : ""}</span>;
+  const empty = <span className="text-faint">{variant === "panel" ? "Empty" : ""}</span>;
   const display = <CellDisplay prop={prop} row={row} data={data} wrap={variant === "panel"} />;
   const hasValue = v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0);
 

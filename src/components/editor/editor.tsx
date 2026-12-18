@@ -19,13 +19,13 @@ import { useTheme } from "next-themes";
 import { useEffect, useMemo } from "react";
 import type * as Y from "yjs";
 import { PageIcon, pageTitle } from "@/components/common/page-icon";
-import { qk, useSidebar } from "@/hooks/queries";
+import { membersQuery, qk, useSidebar } from "@/hooks/queries";
 import { colorForUser, useCollabProvider } from "@/lib/collab/client";
 import { FRAGMENT_NAME } from "@/lib/collab/plaintext";
 import { createPage } from "@/server/actions/pages";
-import { getMembers } from "@/server/actions/workspaces";
+import { searchMentions } from "@/lib/mentions";
 import { schema, type MyEditor } from "./blocks";
-import { createThreadStore, toCommentUsers } from "./comments";
+import { createThreadStore, initialsAvatar, toCommentUsers } from "./comments";
 import { CommentsPanel, OpenThreadCountReporter } from "./comments-panel";
 
 export interface EditorProps {
@@ -62,6 +62,11 @@ export default function Editor(props: EditorProps) {
       <EditorInner key={props.pageId} {...props} doc={doc} provider={provider} />
     </div>
   );
+}
+
+function PersonAvatar({ id, name, image }: { id: string; name: string; image: string | null }) {
+  // eslint-disable-next-line @next/next/no-img-element -- tiny avatar, possibly a data: URI
+  return <img src={image || initialsAvatar(name, id)} alt="" className="size-[18px] rounded-full object-cover" />;
 }
 
 function EditorSkeleton() {
@@ -107,11 +112,7 @@ function EditorInner({
         CommentsExtension({
           threadStore,
           resolveUsers: async (ids) => {
-            const { members } = await qc.fetchQuery({
-              queryKey: qk.members(workspaceId),
-              queryFn: () => getMembers(workspaceId),
-              staleTime: 60_000,
-            });
+            const { members } = await qc.fetchQuery(membersQuery(workspaceId));
             return toCommentUsers(ids, members);
           },
         }),
@@ -147,17 +148,34 @@ function EditorInner({
     },
   ];
 
-  const mentionItems = (query: string): DefaultReactSuggestionItem[] =>
-    (sidebar?.pages ?? [])
-      .filter((p) => p.id !== pageId && pageTitle(p.title).toLowerCase().includes(query.toLowerCase()))
-      .slice(0, 10)
-      .map((p) => ({
+  /** `@` menu, Notion-style: workspace people then pages, each in its own section. */
+  const mentionItems = async (query: string): Promise<DefaultReactSuggestionItem[]> => {
+    const { members } = await qc.fetchQuery(membersQuery(workspaceId)).catch(() => ({ members: [] }));
+    const found = searchMentions(query, {
+      people: members.map((m) => ({ ...m, email: m.email ?? "" })),
+      pages: sidebar?.pages ?? [],
+      currentPageId: pageId,
+    });
+    return [
+      ...found.people.map((m) => ({
+        title: m.id === user.id ? `${m.name} (you)` : m.name,
+        subtext: m.email,
+        group: "People",
+        icon: <PersonAvatar id={m.id} name={m.name} image={m.image} />,
+        onItemClick: () => {
+          editor.insertInlineContent([{ type: "userMention", props: { userId: m.id } }, " "]);
+        },
+      })),
+      ...found.pages.map((p) => ({
         title: pageTitle(p.title),
+        group: "Pages",
         icon: <PageIcon icon={p.icon} kind={p.kind} size={18} />,
         onItemClick: () => {
           editor.insertInlineContent([{ type: "mention", props: { pageId: p.id } }, " "]);
         },
-      }));
+      })),
+    ];
+  };
 
   return (
     <BlockNoteView
@@ -173,7 +191,7 @@ function EditorInner({
           filterSuggestionItems([...getDefaultReactSlashMenuItems(editor), ...customItems(editor)], query)
         }
       />
-      <SuggestionMenuController triggerCharacter="@" getItems={async (query) => mentionItems(query)} />
+      <SuggestionMenuController triggerCharacter="@" getItems={mentionItems} />
       <OpenThreadCountReporter onChange={onOpenThreadCount} />
       {commentsOpen && <CommentsPanel canComment={canComment} onClose={() => onCommentsOpenChange?.(false)} />}
     </BlockNoteView>

@@ -1,7 +1,14 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { PropertyConfig, PropertyType, PropertyValue, ViewConfig, ViewType } from "@/lib/database-engine";
+import {
+  applyDrop,
+  type PropertyConfig,
+  type PropertyType,
+  type PropertyValue,
+  type ViewConfig,
+  type ViewType,
+} from "@/lib/database-engine";
 import {
   addProperty,
   addView,
@@ -9,7 +16,9 @@ import {
   createRow,
   deleteProperty,
   deleteView,
+  duplicateProperty,
   getDatabase,
+  moveProperty,
   moveRow,
   updateProperty,
   updateRowProperty,
@@ -142,6 +151,20 @@ export function useDatabaseMutations(databaseId: string) {
     onError,
   });
 
+  const copyProperty = useMutation({
+    mutationFn: duplicateProperty,
+    onSettled: refresh,
+    onError,
+  });
+
+  const reorderProperty = useMutation({
+    mutationFn: (v: { id: string; beforeId?: string | null; afterId?: string | null }) =>
+      moveProperty(v.id, { beforeId: v.beforeId, afterId: v.afterId }),
+    onMutate: (v) => set((d) => ({ ...d, properties: applyDrop(d.properties, v.id, v) })),
+    onSettled: refresh,
+    onError,
+  });
+
   const createView = useMutation({
     mutationFn: (v: { name: string; type: ViewType }) => addView(databaseId, v),
     onSettled: refresh,
@@ -183,6 +206,8 @@ export function useDatabaseMutations(databaseId: string) {
     createProperty,
     editProperty,
     removeProperty,
+    copyProperty,
+    reorderProperty,
     createView,
     editView,
     removeView,

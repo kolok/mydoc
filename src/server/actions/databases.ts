@@ -3,6 +3,8 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import {
   coerceValue,
+  copyPropertyName,
+  insertAfter,
   OPTION_COLORS,
   PROPERTY_TYPES,
   VIEW_TYPES,
@@ -209,6 +211,79 @@ export async function updateProperty(
     .where(eq(databaseProperty.id, propertyId))
     .returning();
   return updated;
+}
+
+/** Duplicates a property (type, config and every row value), placed right after the original. */
+export async function duplicateProperty(propertyId: string) {
+  const prop = await requireProperty(z.uuid().parse(propertyId));
+  if (prop.type === "title") throw new Error("The title property cannot be duplicated");
+  const siblings = await db
+    .select({ id: databaseProperty.id, name: databaseProperty.name, position: databaseProperty.position })
+    .from(databaseProperty)
+    .where(eq(databaseProperty.databaseId, prop.databaseId))
+    .orderBy(asc(databaseProperty.position));
+  const i = siblings.findIndex((s) => s.id === prop.id);
+  const position = positionBetween(prop.position, siblings[i + 1]?.position ?? null);
+  const name = copyPropertyName(
+    prop.name,
+    siblings.map((s) => s.name),
+  ).slice(0, 200);
+
+  return db.transaction(async (tx) => {
+    const [copy] = await tx
+      .insert(databaseProperty)
+      .values({ databaseId: prop.databaseId, name, type: prop.type, config: prop.config, position })
+      .returning();
+    const rows = await tx
+      .select({ id: page.id, properties: page.properties })
+      .from(page)
+      .where(and(eq(page.parentId, prop.databaseId), eq(page.parentKind, "database")));
+    for (const r of rows) {
+      if (!(prop.id in r.properties)) continue;
+      await tx
+        .update(page)
+        .set({ properties: { ...r.properties, [copy.id]: r.properties[prop.id] } })
+        .where(eq(page.id, r.id));
+    }
+    // Keep the copy next to the original in views with an explicit order / hidden list.
+    const views = await tx.select().from(databaseView).where(eq(databaseView.databaseId, prop.databaseId));
+    for (const v of views) {
+      const order = v.config.propertyOrder;
+      const hidden = v.config.hiddenProperties;
+      if (!order?.includes(prop.id) && !hidden?.includes(prop.id)) continue;
+      await tx
+        .update(databaseView)
+        .set({
+          config: {
+            ...v.config,
+            ...(order?.includes(prop.id) && { propertyOrder: insertAfter(order, prop.id, copy.id) }),
+            ...(hidden?.includes(prop.id) && { hiddenProperties: [...hidden, copy.id] }),
+          },
+        })
+        .where(eq(databaseView.id, v.id));
+    }
+    return copy;
+  });
+}
+
+/** Reorders a property in the database (page panel order, and views without an explicit order). */
+export async function moveProperty(propertyId: string, target: { beforeId?: string | null; afterId?: string | null }) {
+  const t = z.object({ beforeId: z.uuid().nullish(), afterId: z.uuid().nullish() }).parse(target);
+  const prop = await requireProperty(z.uuid().parse(propertyId));
+  const others = (
+    await db
+      .select({ id: databaseProperty.id, position: databaseProperty.position })
+      .from(databaseProperty)
+      .where(eq(databaseProperty.databaseId, prop.databaseId))
+      .orderBy(asc(databaseProperty.position))
+  ).filter((s) => s.id !== prop.id);
+  let position: string;
+  const anchor = t.beforeId ?? t.afterId;
+  const i = anchor ? others.findIndex((s) => s.id === anchor) : -1;
+  if (i === -1) position = positionAfter(others.at(-1)?.position);
+  else if (t.beforeId) position = positionBetween(i > 0 ? others[i - 1].position : null, others[i].position);
+  else position = positionBetween(others[i].position, others[i + 1]?.position ?? null);
+  await db.update(databaseProperty).set({ position }).where(eq(databaseProperty.id, prop.id));
 }
 
 export async function deleteProperty(propertyId: string) {

@@ -454,7 +454,7 @@ function ViewSettings() {
             <MenuSeparator />
             <MenuButton
               icon={<Plus className="size-4" />}
-              onClick={() => mutations.createProperty.mutate({ name: "Texte", type: "text" })}
+              onClick={() => mutations.createProperty.mutate({ name: "Text", type: "text" })}
             >
               New property
             </MenuButton>

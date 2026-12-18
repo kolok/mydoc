@@ -1,14 +1,13 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useShell } from "@/components/shell/shell-context";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { qk, useSidebar } from "@/hooks/queries";
+import { qk, useMembers, useSidebar } from "@/hooks/queries";
 import {
   cancelInvite,
-  getMembers,
   inviteMember,
   removeMember,
   updateMemberRole,
@@ -24,11 +23,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const { data: sidebar } = useSidebar(workspaceId);
   const ws = sidebar?.workspaces.find((w) => w.id === workspaceId);
   const isAdmin = sidebar?.role === "owner";
-  const { data } = useQuery({
-    queryKey: qk.members(workspaceId),
-    queryFn: () => getMembers(workspaceId),
-    enabled: open,
-  });
+  const { data } = useMembers(workspaceId, { enabled: open });
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("editor");
   const refresh = () => qc.invalidateQueries({ queryKey: qk.members(workspaceId) });
