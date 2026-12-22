@@ -2,7 +2,7 @@
 
 **Language:** The project is written entirely in **English** — UI copy, errors, seed data, code comments, tests, and agent docs. Do not introduce French user-facing text unless explicitly requested.
 
-Notion-style clone: nested pages, collaborative block editor, databases where each row is a page.
+Dynamic documentation tool: nested pages, collaborative block editor, databases where each row is a page.
 Also read `AGENTS.md` (Next.js 16 rules: installed docs live in `node_modules/next/dist/docs/`).
 Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
 

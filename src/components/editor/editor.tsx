@@ -148,7 +148,7 @@ function EditorInner({
     },
   ];
 
-  /** `@` menu, Notion-style: workspace people then pages, each in its own section. */
+  /** `@` menu: workspace people then pages, each in its own section. */
   const mentionItems = async (query: string): Promise<DefaultReactSuggestionItem[]> => {
     const { members } = await qc.fetchQuery(membersQuery(workspaceId)).catch(() => ({ members: [] }));
     const found = searchMentions(query, {
@@ -183,7 +183,7 @@ function EditorInner({
       editable={editable}
       theme={resolvedTheme === "dark" ? "dark" : "light"}
       slashMenu={false}
-      className="notion-editor -mx-[54px]"
+      className="doc-editor -mx-[54px]"
     >
       <SuggestionMenuController
         triggerCharacter="/"

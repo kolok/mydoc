@@ -36,7 +36,7 @@ export function PageView({
   const showComments = commentsOpen && !peek && !isDatabase;
   const contentClass = cn("mx-auto w-full", peek ? "px-12" : full ? "px-24" : "max-w-[900px] px-24");
   const focusEditor = () => {
-    const el = document.querySelector<HTMLElement>(".notion-editor [contenteditable=true]");
+    const el = document.querySelector<HTMLElement>(".doc-editor [contenteditable=true]");
     el?.focus();
   };
 

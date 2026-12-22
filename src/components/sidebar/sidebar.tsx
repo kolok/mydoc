@@ -25,7 +25,7 @@ export function Sidebar() {
           type="button"
           onClick={toggleSidebar}
           title="Close sidebar (⌘\)"
-          className="notion-hover flex size-7 items-center justify-center rounded-md opacity-0 transition-opacity group-hover/sidebar:opacity-100"
+          className="ui-hover flex size-7 items-center justify-center rounded-md opacity-0 transition-opacity group-hover/sidebar:opacity-100"
         >
           <ChevronsLeft className="size-4" />
         </button>
@@ -35,7 +35,7 @@ export function Sidebar() {
             title="New page"
             data-testid="sidebar-new-page-icon"
             onClick={() => create.mutate({ workspaceId })}
-            className="notion-hover flex size-7 items-center justify-center rounded-md"
+            className="ui-hover flex size-7 items-center justify-center rounded-md"
           >
             <SquarePen className="size-4" />
           </button>
@@ -55,7 +55,7 @@ export function Sidebar() {
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {data && <FavoritesSection data={data} />}
         <div className="group/section mt-3">
-          <div className="flex h-7 items-center rounded-md pr-1 pl-2 text-xs font-medium text-muted-foreground notion-hover">
+          <div className="flex h-7 items-center rounded-md pr-1 pl-2 text-xs font-medium text-muted-foreground ui-hover">
             <button type="button" className="flex-1 text-left" onClick={() => setPrivateOpen((o) => !o)}>
               Pages
             </button>
@@ -88,7 +88,7 @@ export function Sidebar() {
               <button
                 type="button"
                 data-testid="trash-button"
-                className="mt-3 flex h-7 w-full items-center gap-2 rounded-md px-2 text-left notion-hover"
+                className="mt-3 flex h-7 w-full items-center gap-2 rounded-md px-2 text-left ui-hover"
               />
             }
           >
@@ -126,7 +126,7 @@ function SidebarItem({
       {shortcut && <span className="text-xs text-faint">{shortcut}</span>}
     </>
   );
-  const cls = cn("flex h-7 w-full items-center gap-2 rounded-md px-2 text-left notion-hover", className);
+  const cls = cn("flex h-7 w-full items-center gap-2 rounded-md px-2 text-left ui-hover", className);
   if (href) {
     return (
       <a href={href} className={cls}>

@@ -30,7 +30,7 @@ export function WorkspaceSwitcher() {
           <button
             type="button"
             data-testid="workspace-switcher"
-            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left notion-hover"
+            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left ui-hover"
           />
         }
       >

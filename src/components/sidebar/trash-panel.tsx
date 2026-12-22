@@ -41,7 +41,7 @@ export function TrashPanel({ workspaceId }: { workspaceId: string }) {
         {items.map((p) => (
           <div
             key={p.id}
-            className="group flex items-center gap-2 rounded-md px-2 py-1 notion-hover"
+            className="group flex items-center gap-2 rounded-md px-2 py-1 ui-hover"
             data-testid="trash-item"
           >
             <PageIcon icon={p.icon} kind={p.kind} size={16} />

@@ -27,7 +27,7 @@ function PageLinkView({ pageId }: { pageId: string }) {
       href={`/${workspaceId}/${pageId}`}
       contentEditable={false}
       data-testid="page-link-block"
-      className="flex h-[30px] w-full items-center gap-1.5 rounded px-0.5 notion-hover"
+      className="flex h-[30px] w-full items-center gap-1.5 rounded px-0.5 ui-hover"
     >
       <PageIcon icon={page.icon} kind={page.kind} size={19} />
       <span className="border-b border-foreground/20 font-medium leading-tight">{pageTitle(page.title)}</span>
@@ -57,7 +57,7 @@ function MentionView({ pageId }: { pageId: string }) {
     <Link
       href={`/${workspaceId}/${pageId}`}
       contentEditable={false}
-      className="inline-flex items-baseline gap-0.5 rounded px-0.5 align-baseline notion-hover"
+      className="inline-flex items-baseline gap-0.5 rounded px-0.5 align-baseline ui-hover"
       data-testid="mention"
     >
       <PageIcon icon={page?.icon} kind={page?.kind} size={15} className="self-center" />

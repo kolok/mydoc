@@ -1,7 +1,7 @@
 ---
 name: mydoc-overview
 description: >-
-  Overview of the mydoc repo (Notion clone), setup, stack, and project skill index. Use at the start of
+  Overview of the mydoc repo (dynamic documentation tool), setup, stack, and project skill index. Use at the start of
   work on this repo or when product/architecture context is needed.
 ---
 

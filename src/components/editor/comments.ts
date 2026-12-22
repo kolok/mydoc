@@ -8,7 +8,7 @@ import { colorForUser } from "@/lib/collab/client";
 /** Name of the Y.Map holding comment threads, next to the document fragment in the page's Y.Doc. */
 export const THREADS_MAP_NAME = "threads";
 
-/** Metadata marking a page-level comment (Notion's "comment on page"): not anchored to any text. */
+/** Metadata marking a page-level comment ("comment on page"): not anchored to any text. */
 export const PAGE_THREAD_METADATA = { scope: "page" } as const;
 
 export function isPageThread(thread: ThreadData) {

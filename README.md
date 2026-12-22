@@ -1,6 +1,6 @@
 # mydoc
 
-Database-oriented documentation tool (Notion-style): nested pages, real-time collaborative block editor,
+Dynamic documentation tool: nested pages, real-time collaborative block editor,
 databases (table, Kanban, list, gallery, calendar) where each row is a page.
 
 **Language:** The codebase and UI are **English-only** (including demo seed labels and agent documentation).

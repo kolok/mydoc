@@ -150,7 +150,7 @@ export async function updateProperty(
 
   let config = data.config ?? prop.config;
   if (data.type && data.type !== prop.type) {
-    // Conversion: text → select creates options from existing values (like Notion).
+    // Conversion: text → select creates options from existing values.
     const rows = await db
       .select({ id: page.id, properties: page.properties })
       .from(page)

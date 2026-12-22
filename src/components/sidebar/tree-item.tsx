@@ -46,7 +46,7 @@ export function TreeItem(props: Props) {
         data-page-id={page.id}
         className={cn(
           "group/item relative flex h-[30px] items-center rounded-md pr-1 text-sm",
-          isActive ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "notion-hover",
+          isActive ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "ui-hover",
           drag.isDragging && "opacity-40",
           dropHere === "inside" && "bg-primary/15 ring-1 ring-primary/40",
         )}

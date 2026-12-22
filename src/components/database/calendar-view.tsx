@@ -78,7 +78,7 @@ export function CalendarView({ search }: { search: string }) {
         <h3 className="flex-1 text-base font-semibold capitalize">{format(month, "MMMM yyyy", { locale: enUS })}</h3>
         <button
           type="button"
-          className="rounded px-2 py-0.5 text-sm notion-hover"
+          className="rounded px-2 py-0.5 text-sm ui-hover"
           onClick={() => setMonth(startOfMonth(new Date()))}
         >
           Aujourd&apos;hui
@@ -86,7 +86,7 @@ export function CalendarView({ search }: { search: string }) {
         <button
           type="button"
           aria-label="Previous month"
-          className="rounded p-1 notion-hover"
+          className="rounded p-1 ui-hover"
           onClick={() => setMonth((m) => subMonths(m, 1))}
         >
           <ChevronLeft className="size-4" />
@@ -94,7 +94,7 @@ export function CalendarView({ search }: { search: string }) {
         <button
           type="button"
           aria-label="Next month"
-          className="rounded p-1 notion-hover"
+          className="rounded p-1 ui-hover"
           onClick={() => setMonth((m) => addMonths(m, 1))}
         >
           <ChevronRight className="size-4" />

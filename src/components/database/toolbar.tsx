@@ -45,7 +45,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
             title="Filter"
             data-testid="add-filter"
             className={cn(
-              "flex size-7 items-center justify-center rounded-md notion-hover",
+              "flex size-7 items-center justify-center rounded-md ui-hover",
               filters.length && "text-primary",
             )}
           >
@@ -63,7 +63,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
             title="Sort"
             data-testid="add-sort"
             className={cn(
-              "flex size-7 items-center justify-center rounded-md notion-hover",
+              "flex size-7 items-center justify-center rounded-md ui-hover",
               sorts.length && "text-primary",
             )}
           >
@@ -76,7 +76,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
           type="button"
           title="Search"
           onClick={() => setSearchOpen((o) => !o)}
-          className="flex size-7 items-center justify-center rounded-md notion-hover"
+          className="flex size-7 items-center justify-center rounded-md ui-hover"
         >
           <Search className="size-4" />
         </button>
@@ -99,7 +99,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
           data-testid="new-row"
           onClick={() => {
             const props: Record<string, unknown> = {};
-            // « is » filters on a select pre-fill the new row (like Notion).
+            // « is » filters on a select pre-fill the new row.
             for (const f of filters) {
               const p = data.properties.find((x) => x.id === f.propertyId);
               if (p && f.operator === "equals" && f.value && ["select", "status"].includes(p.type))
@@ -205,7 +205,7 @@ export function FilterSortBar() {
                 </select>
                 <button
                   type="button"
-                  className="rounded p-1 notion-hover"
+                  className="rounded p-1 ui-hover"
                   onClick={() => updateConfig({ sorts: sorts.filter((_, j) => j !== i) })}
                 >
                   <X className="size-3.5" />
@@ -214,7 +214,7 @@ export function FilterSortBar() {
             ))}
             <button
               type="button"
-              className="h-7 rounded px-1 text-left text-sm text-muted-foreground notion-hover"
+              className="h-7 rounded px-1 text-left text-sm text-muted-foreground ui-hover"
               onClick={() => updateConfig({ sorts: [] })}
             >
               Clear sorts
@@ -289,7 +289,7 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
           <span className="flex-1" />
           <button
             type="button"
-            className="rounded p-1 notion-hover"
+            className="rounded p-1 ui-hover"
             title="Remove filter"
             onClick={() => updateConfig({ filters: filters.filter((x) => x.id !== filter.id) })}
           >
@@ -304,7 +304,7 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
                   key={o.id}
                   type="button"
                   onClick={() => set({ value: filter.value === o.id ? null : o.id })}
-                  className="flex h-7 w-full items-center gap-2 rounded px-1 notion-hover"
+                  className="flex h-7 w-full items-center gap-2 rounded px-1 ui-hover"
                 >
                   <OptionPill name={o.name} color={o.color} />
                   <span className="flex-1" />
@@ -356,7 +356,7 @@ function ViewSettings() {
             type="button"
             title="View settings"
             data-testid="view-settings"
-            className="flex size-7 items-center justify-center rounded-md notion-hover"
+            className="flex size-7 items-center justify-center rounded-md ui-hover"
           />
         }
       >
@@ -386,7 +386,7 @@ function ViewSettings() {
                   })
                 }
                 className={cn(
-                  "flex flex-col items-center gap-1 rounded-md border p-2 text-xs notion-hover",
+                  "flex flex-col items-center gap-1 rounded-md border p-2 text-xs ui-hover",
                   view.type === t && "border-primary text-primary",
                 )}
               >

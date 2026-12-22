@@ -194,7 +194,7 @@ export function PropertyCell({
   const editable = canEdit && !READONLY_TYPES.has(prop.type);
   const base = cn(
     "relative flex w-full min-w-0 items-center gap-1 text-sm",
-    variant === "table" ? "h-full min-h-[33px] px-2 py-1.5" : "min-h-[34px] rounded px-1.5 py-1 notion-hover",
+    variant === "table" ? "h-full min-h-[33px] px-2 py-1.5" : "min-h-[34px] rounded px-1.5 py-1 ui-hover",
     editable && "cursor-pointer",
     className,
   );
@@ -329,7 +329,7 @@ function ValueEditor({
               key={m.id}
               type="button"
               onClick={() => onChange(ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id])}
-              className="flex h-8 w-full items-center gap-2 rounded px-2 text-sm notion-hover"
+              className="flex h-8 w-full items-center gap-2 rounded px-2 text-sm ui-hover"
             >
               <PersonChip name={m.name} />
               <span className="flex-1" />
@@ -375,7 +375,7 @@ function DateEditor({
         <button
           type="button"
           onClick={() => onChange(null)}
-          className="mt-1 h-7 w-full rounded px-2 text-left text-sm notion-hover"
+          className="mt-1 h-7 w-full rounded px-2 text-left text-sm ui-hover"
         >
           Clear
         </button>
@@ -415,7 +415,7 @@ function RelationEditor({
             key={r.id}
             type="button"
             onClick={() => onChange(value.includes(r.id) ? value.filter((x) => x !== r.id) : [...value, r.id])}
-            className="flex h-7 w-full items-center gap-2 rounded px-2 text-sm notion-hover"
+            className="flex h-7 w-full items-center gap-2 rounded px-2 text-sm ui-hover"
           >
             <PageIcon icon={r.icon} size={16} />
             <span className="flex-1 truncate text-left">{pageTitle(r.title)}</span>

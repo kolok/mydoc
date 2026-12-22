@@ -82,7 +82,7 @@ export function OptionPicker({
           <div
             key={o.id}
             className={cn(
-              "group flex h-7 cursor-pointer items-center gap-1 rounded px-1 notion-hover",
+              "group flex h-7 cursor-pointer items-center gap-1 rounded px-1 ui-hover",
               value.includes(o.id) && "bg-hover",
             )}
             onClick={() => toggle(o.id)}
@@ -107,7 +107,7 @@ export function OptionPicker({
           <button
             type="button"
             onClick={create}
-            className="flex h-7 w-full items-center gap-2 rounded px-2 text-sm notion-hover"
+            className="flex h-7 w-full items-center gap-2 rounded px-2 text-sm ui-hover"
             data-testid="option-create"
           >
             Create <OptionPill name={q.trim()} color="default" />
@@ -159,7 +159,7 @@ export function OptionEditor({
           type="button"
           onClick={onDelete}
           data-testid="option-delete"
-          className="flex h-7 items-center gap-2 rounded px-2 text-sm notion-hover"
+          className="flex h-7 items-center gap-2 rounded px-2 text-sm ui-hover"
         >
           <Trash2 className="size-4 text-muted-foreground" /> Delete
         </button>
@@ -169,7 +169,7 @@ export function OptionEditor({
             key={c}
             type="button"
             onClick={() => onChange({ ...option, color: c })}
-            className="flex h-7 items-center gap-2 rounded px-2 text-sm notion-hover"
+            className="flex h-7 items-center gap-2 rounded px-2 text-sm ui-hover"
           >
             <span className={cn("size-4 rounded border border-foreground/10", `opt-${c}`)} />
             <span className="flex-1 text-left">{COLOR_LABELS[c]}</span>

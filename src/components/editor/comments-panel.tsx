@@ -36,7 +36,7 @@ export function OpenThreadCountReporter({ onChange }: { onChange?: (n: number) =
 }
 
 /**
- * Notion-like comments panel: page-level discussion + every inline thread, in document order.
+ * Comments panel: page-level discussion + every inline thread, in document order.
  * Rendered as a child of BlockNoteView (it needs the editor context and theme), fixed on the right.
  */
 export function CommentsPanel({ canComment, onClose }: { canComment: boolean; onClose: () => void }) {
@@ -93,7 +93,7 @@ export function CommentsPanel({ canComment, onClose }: { canComment: boolean; on
           type="button"
           aria-label="Close comments"
           onClick={onClose}
-          className="flex size-7 items-center justify-center rounded-md notion-hover"
+          className="flex size-7 items-center justify-center rounded-md ui-hover"
         >
           <X className="size-4" />
         </button>
@@ -108,7 +108,7 @@ export function CommentsPanel({ canComment, onClose }: { canComment: boolean; on
             data-testid={`comments-filter-${f}`}
             onClick={() => setFilter(f)}
             className={cn(
-              "rounded-md px-2 py-1 capitalize notion-hover",
+              "rounded-md px-2 py-1 capitalize ui-hover",
               filter === f ? "bg-accent font-medium" : "text-muted-foreground",
             )}
           >

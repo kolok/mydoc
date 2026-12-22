@@ -17,7 +17,7 @@ export function ListView({ search }: { search: string }) {
           key={r.id}
           type="button"
           onClick={() => openRow(r.id)}
-          className="flex h-9 w-full items-center gap-2 rounded-md px-1.5 text-left text-sm notion-hover"
+          className="flex h-9 w-full items-center gap-2 rounded-md px-1.5 text-left text-sm ui-hover"
           data-testid="list-item"
         >
           <PageIcon icon={r.icon} size={18} />
@@ -38,7 +38,7 @@ export function ListView({ search }: { search: string }) {
         <button
           type="button"
           onClick={() => mutations.addRow.mutate({})}
-          className="flex h-9 w-full items-center gap-2 rounded-md px-1.5 text-sm text-faint notion-hover"
+          className="flex h-9 w-full items-center gap-2 rounded-md px-1.5 text-sm text-faint ui-hover"
         >
           <Plus className="size-4" /> New page
         </button>

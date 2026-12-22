@@ -1,7 +1,7 @@
 ---
 name: mydoc-databases
 description: >-
-  Notion-style databases in mydoc: Drizzle/Postgres, database-engine, page properties, table/Kanban/list/gallery/calendar
+  Databases in mydoc: Drizzle/Postgres, database-engine, page properties, table/Kanban/list/gallery/calendar
   views, filters, sorts, dnd-kit. Use for DB schema, columns, cells, or view logic.
 ---
 

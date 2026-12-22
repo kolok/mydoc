@@ -1,4 +1,4 @@
-/** Preset covers (Notion-style gradients and colors). Stored as "gradient:<n>" or a URL. */
+/** Preset covers (gradients and colors). Stored as "gradient:<n>" or a URL. */
 export const COVERS: Record<string, string> = {
   "gradient:1": "linear-gradient(120deg, #f6d365 0%, #fda085 100%)",
   "gradient:2": "linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%)",

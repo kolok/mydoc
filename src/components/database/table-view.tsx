@@ -77,7 +77,7 @@ export function TableView({ search }: { search: string }) {
           <span className="text-primary">{selected.size} selected</span>
           <button
             type="button"
-            className="flex items-center gap-1 rounded px-1.5 py-0.5 notion-hover"
+            className="flex items-center gap-1 rounded px-1.5 py-0.5 ui-hover"
             onClick={() => {
               mutations.deleteRows.mutate([...selected]);
               setSelected(new Set());
@@ -103,7 +103,7 @@ export function TableView({ search }: { search: string }) {
                   trigger={
                     <button
                       type="button"
-                      className="flex min-w-0 flex-1 items-center gap-1.5 px-2 text-left notion-hover"
+                      className="flex min-w-0 flex-1 items-center gap-1.5 px-2 text-left ui-hover"
                       data-testid="column-header"
                     >
                       <PropertyIcon type={p.type} />
@@ -124,7 +124,7 @@ export function TableView({ search }: { search: string }) {
                     type="button"
                     aria-label="Add property"
                     data-testid="add-property"
-                    className="flex w-9 shrink-0 items-center justify-center notion-hover"
+                    className="flex w-9 shrink-0 items-center justify-center ui-hover"
                   >
                     <Plus className="size-4" />
                   </button>
@@ -178,7 +178,7 @@ function GroupSection({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-8 items-center gap-1.5 rounded px-1 text-sm notion-hover"
+        className="flex h-8 items-center gap-1.5 rounded px-1 text-sm ui-hover"
       >
         <ChevronRight className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-90")} />
         {label}
@@ -196,7 +196,7 @@ function NewRowButton({ properties }: { properties?: Record<string, PropertyValu
       type="button"
       data-testid="table-new-row"
       onClick={() => mutations.addRow.mutate({ properties })}
-      className="flex h-[33px] w-full items-center gap-1.5 border-b pl-9 text-sm text-faint notion-hover"
+      className="flex h-[33px] w-full items-center gap-1.5 border-b pl-9 text-sm text-faint ui-hover"
     >
       <Plus className="size-4" /> New page
     </button>

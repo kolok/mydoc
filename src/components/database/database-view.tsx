@@ -87,14 +87,14 @@ export function DatabaseView({ databaseId, inline = false }: { databaseId: strin
                 <button
                   type="button"
                   onClick={() => setPeekId(null)}
-                  className="flex size-7 items-center justify-center rounded-md notion-hover"
+                  className="flex size-7 items-center justify-center rounded-md ui-hover"
                   aria-label="Close"
                 >
                   <X className="size-4" />
                 </button>
                 <Link
                   href={`/${workspaceId}/${peekId}`}
-                  className="flex size-7 items-center justify-center rounded-md notion-hover"
+                  className="flex size-7 items-center justify-center rounded-md ui-hover"
                   title="Open as full page"
                 >
                   <Maximize2 className="size-4" />
@@ -116,7 +116,7 @@ function InlineTitle({ databaseId, title, icon }: { databaseId: string; title: s
   const { update } = usePageMutations(workspaceId);
   return (
     <div className="mb-1 flex items-center gap-1.5 pt-2">
-      <Link href={`/${workspaceId}/${databaseId}`} className="rounded p-0.5 notion-hover">
+      <Link href={`/${workspaceId}/${databaseId}`} className="rounded p-0.5 ui-hover">
         <PageIcon icon={icon} kind="database" size={22} />
       </Link>
       <input

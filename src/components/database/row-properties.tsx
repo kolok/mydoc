@@ -52,7 +52,7 @@ export function RowProperties({ rowId, databaseId }: { rowId: string; databaseId
               <button
                 type="button"
                 data-testid="row-add-property"
-                className="mt-1 flex h-[30px] items-center gap-1.5 rounded px-1.5 text-sm text-faint notion-hover"
+                className="mt-1 flex h-[30px] items-center gap-1.5 rounded px-1.5 text-sm text-faint ui-hover"
               />
             }
           >
@@ -156,7 +156,7 @@ function RowPropertyMenu({
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
-          render={<button type="button" className={cn(labelClass, "notion-hover")} data-testid="row-property-name" />}
+          render={<button type="button" className={cn(labelClass, "ui-hover")} data-testid="row-property-name" />}
         >
           {label}
         </PopoverTrigger>

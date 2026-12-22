@@ -31,7 +31,7 @@ description: >-
 - Sub-pages `/page`, embedded databases
 - Mentions `@`, images
 - Comments: BlockNote `CommentsExtension` + `YjsThreadStore` (threads in the page Y.Doc, map `threads`,
-  persisted with `page_doc`). Helpers in `src/components/editor/comments.ts`, Notion-like panel
+  persisted with `page_doc`). Helpers in `src/components/editor/comments.ts`, dedicated side panel
   (page-level + inline threads, open/resolved) in `comments-panel.tsx`. Viewers get read-only auth.
 
 ## Production
@@ -46,5 +46,5 @@ pnpm dev    # web :3100, collab :3101
 
 ## E2E
 
-- Editor: `.notion-editor [contenteditable=true]`
+- Editor: `.doc-editor [contenteditable=true]`
 - Sync: `data-testid="editor"` with `data-synced="true"` (`waitEditorSynced` in `tests/e2e/helpers.ts`)

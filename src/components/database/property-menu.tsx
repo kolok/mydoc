@@ -250,7 +250,7 @@ function SortableOption({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn("group flex h-7 items-center gap-1 rounded px-1 notion-hover", isDragging && "z-10 bg-hover")}
+      className={cn("group flex h-7 items-center gap-1 rounded px-1 ui-hover", isDragging && "z-10 bg-hover")}
       data-testid="options-editor-item"
     >
       <button

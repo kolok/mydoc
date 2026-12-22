@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Notion-style menu item used in custom popovers. */
+/** Menu item used in custom popovers. */
 export function MenuButton({
   icon,
   children,
@@ -17,7 +17,7 @@ export function MenuButton({
     <button
       type="button"
       className={cn(
-        "flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm notion-hover disabled:opacity-50",
+        "flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm ui-hover disabled:opacity-50",
         danger && "hover:text-destructive",
         className,
       )}

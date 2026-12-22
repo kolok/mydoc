@@ -51,7 +51,7 @@
 }
 
 :root {
-  /* Palette Notion (clair) */
+  /* Light palette */
   --background: #ffffff;
   --foreground: #37352f;
   --card: #ffffff;
@@ -156,12 +156,12 @@
   }
 }
 
-/* ---- Notion-like ---- */
+/* ---- Base UI styles ---- */
 body {
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
-.notion-hover:hover {
+.ui-hover:hover {
   background: var(--hover);
 }
 .opt {
@@ -208,23 +208,23 @@ body {
   background: var(--opt-red-bg);
 }
 
-/* Éditeur BlockNote aligné sur la typo Notion */
+/* BlockNote editor typography */
 .bn-container[data-color-scheme] {
   --bn-colors-editor-background: var(--background);
   --bn-colors-editor-text: var(--foreground);
   --bn-font-family: var(--font-inter), ui-sans-serif, -apple-system, "Segoe UI", Helvetica, sans-serif;
 }
-.notion-editor .bn-editor {
+.doc-editor .bn-editor {
   font-size: 16px;
   line-height: 1.5;
 }
-.notion-editor .bn-block-content[data-content-type="heading"][data-level="1"] {
+.doc-editor .bn-block-content[data-content-type="heading"][data-level="1"] {
   font-size: 1.875em;
 }
-.notion-editor .bn-block-content[data-content-type="heading"][data-level="2"] {
+.doc-editor .bn-block-content[data-content-type="heading"][data-level="2"] {
   font-size: 1.5em;
 }
-.notion-editor .bn-block-content[data-content-type="heading"][data-level="3"] {
+.doc-editor .bn-block-content[data-content-type="heading"][data-level="3"] {
   font-size: 1.25em;
 }
 

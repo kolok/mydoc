@@ -118,7 +118,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                     <button
                       type="button"
                       onClick={() => remove.mutate(m.id)}
-                      className="rounded p-1 notion-hover"
+                      className="rounded p-1 ui-hover"
                       title="Remove"
                     >
                       <X className="size-4" />
@@ -137,7 +137,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 <div className="flex-1 truncate text-sm">{i.email} — invitation en attente</div>
                 <span className="text-xs">{ROLES[i.role]}</span>
                 {isAdmin && (
-                  <button type="button" onClick={() => cancel.mutate(i.id)} className="rounded p-1 notion-hover">
+                  <button type="button" onClick={() => cancel.mutate(i.id)} className="rounded p-1 ui-hover">
                     <X className="size-4" />
                   </button>
                 )}

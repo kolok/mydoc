@@ -56,7 +56,7 @@ export function matchesFilter(row: Row, filter: Filter, prop: PropertyDef): bool
   if (op === "is_not_checked") return raw !== true;
 
   const fv = filter.value;
-  // A filter without a value does not restrict (like Notion while typing).
+  // A filter without a value does not restrict (e.g. while the user is still typing).
   if (fv === undefined || fv === null || fv === "") return true;
 
   switch (prop.type) {

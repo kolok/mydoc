@@ -12,17 +12,13 @@ export function EmojiPicker({ onSelect, onRemove }: { onSelect: (emoji: string) 
         <div className="flex gap-1">
           <button
             type="button"
-            className="notion-hover rounded px-1.5 py-0.5 text-muted-foreground"
+            className="ui-hover rounded px-1.5 py-0.5 text-muted-foreground"
             onClick={() => onSelect(randomEmoji())}
           >
             Random
           </button>
           {onRemove && (
-            <button
-              type="button"
-              className="notion-hover rounded px-1.5 py-0.5 text-muted-foreground"
-              onClick={onRemove}
-            >
+            <button type="button" className="ui-hover rounded px-1.5 py-0.5 text-muted-foreground" onClick={onRemove}>
               Remove
             </button>
           )}

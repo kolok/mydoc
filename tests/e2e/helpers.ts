@@ -23,7 +23,7 @@ export async function newPage(page: Page, title: string) {
 }
 
 export function editorContent(page: Page) {
-  return page.locator(".notion-editor [contenteditable=true]").first();
+  return page.locator(".doc-editor [contenteditable=true]").first();
 }
 
 export async function waitEditorSynced(page: Page) {

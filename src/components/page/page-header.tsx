@@ -36,7 +36,7 @@ export function PageHeader({
                   type="button"
                   data-testid="page-icon"
                   className={cn(
-                    "relative z-[1] flex size-[78px] items-center justify-center rounded-md text-[70px] leading-none notion-hover",
+                    "relative z-[1] flex size-[78px] items-center justify-center rounded-md text-[70px] leading-none ui-hover",
                     page.coverUrl ? "-mt-[42px]" : "mt-12",
                   )}
                 />
@@ -68,7 +68,7 @@ export function PageHeader({
             {!page.icon && (
               <button
                 type="button"
-                className="flex items-center gap-1 rounded px-1.5 py-1 notion-hover"
+                className="flex items-center gap-1 rounded px-1.5 py-1 ui-hover"
                 onClick={() => patch({ icon: randomEmoji() })}
               >
                 <Smile className="size-4" /> Add icon
@@ -77,7 +77,7 @@ export function PageHeader({
             {!page.coverUrl && (
               <button
                 type="button"
-                className="flex items-center gap-1 rounded px-1.5 py-1 notion-hover"
+                className="flex items-center gap-1 rounded px-1.5 py-1 ui-hover"
                 onClick={() => patch({ coverUrl: randomCover() })}
               >
                 <ImageIcon className="size-4" /> Add cover
@@ -174,7 +174,7 @@ function Cover({
       {canEdit && (
         <div className="absolute right-[max(96px,calc((100%-900px)/2))] bottom-3 flex gap-px overflow-hidden rounded-md bg-background/90 text-xs text-muted-foreground opacity-0 shadow-sm transition-opacity group-hover/cover:opacity-100">
           <Popover>
-            <PopoverTrigger render={<button type="button" className="px-2 py-1 notion-hover" />}>
+            <PopoverTrigger render={<button type="button" className="px-2 py-1 ui-hover" />}>
               Changer de couverture
             </PopoverTrigger>
             <PopoverContent className="w-[420px]" align="end">
@@ -226,7 +226,7 @@ function Cover({
               </label>
             </PopoverContent>
           </Popover>
-          <button type="button" className="px-2 py-1 notion-hover" onClick={() => onChange(null)}>
+          <button type="button" className="px-2 py-1 ui-hover" onClick={() => onChange(null)}>
             Remove
           </button>
         </div>

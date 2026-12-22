@@ -117,7 +117,7 @@ function Column({ group, groupPropId, canEdit }: { group: Group; groupPropId: st
           onClick={() =>
             mutations.addRow.mutate({ properties: { [groupPropId]: valueForGroup(groupProp, group.key) } })
           }
-          className="flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-faint notion-hover"
+          className="flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-faint ui-hover"
           data-testid="board-new"
         >
           <Plus className="size-4" /> New page

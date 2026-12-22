@@ -31,7 +31,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
                   render={
                     <button
                       type="button"
-                      className="flex h-7 items-center gap-1.5 rounded-md px-2 text-sm font-medium whitespace-nowrap notion-hover"
+                      className="flex h-7 items-center gap-1.5 rounded-md px-2 text-sm font-medium whitespace-nowrap ui-hover"
                       data-testid="view-tab"
                     />
                   }
@@ -77,7 +77,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
                 onClick={() => onSelect(v.id)}
                 data-testid="view-tab"
                 className={cn(
-                  "flex h-7 items-center gap-1.5 rounded-md px-2 text-sm whitespace-nowrap notion-hover",
+                  "flex h-7 items-center gap-1.5 rounded-md px-2 text-sm whitespace-nowrap ui-hover",
                   active ? "font-medium" : "text-muted-foreground",
                 )}
               >
@@ -95,7 +95,7 @@ export function ViewTabs({ activeId, onSelect }: { activeId: string; onSelect: (
                 type="button"
                 aria-label="Add view"
                 data-testid="add-view"
-                className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground notion-hover"
+                className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground ui-hover"
               />
             }
           >

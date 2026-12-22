@@ -51,7 +51,7 @@ export function Topbar({
         <button
           type="button"
           onClick={toggleSidebar}
-          className="flex size-7 items-center justify-center rounded-md notion-hover"
+          className="flex size-7 items-center justify-center rounded-md ui-hover"
           title="Open sidebar"
         >
           <ChevronsRight className="size-4" />
@@ -64,7 +64,7 @@ export function Topbar({
             <Link
               href={`/${workspaceId}/${c.id}`}
               className={cn(
-                "flex min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 notion-hover",
+                "flex min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 ui-hover",
                 i < crumbs.length - 1 && "max-w-[160px]",
               )}
             >
@@ -94,7 +94,7 @@ export function Topbar({
           </Tooltip>
         ))}
       </div>
-      <button type="button" onClick={openSettings} className="rounded-md px-2 py-1 notion-hover">
+      <button type="button" onClick={openSettings} className="rounded-md px-2 py-1 ui-hover">
         Partager
       </button>
       {comments && (
@@ -104,7 +104,7 @@ export function Topbar({
           aria-pressed={comments.open}
           data-testid="comments-toggle"
           onClick={comments.toggle}
-          className={cn("flex h-7 items-center gap-1 rounded-md px-1.5 notion-hover", comments.open && "bg-accent")}
+          className={cn("flex h-7 items-center gap-1 rounded-md px-1.5 ui-hover", comments.open && "bg-accent")}
         >
           <MessageSquare className="size-4" />
           {comments.count > 0 && (
@@ -119,7 +119,7 @@ export function Topbar({
         title={detail.isFavorite ? "Remove from favorites" : "Add to favorites"}
         data-testid="favorite-toggle"
         onClick={() => m.favorite.mutate(page.id)}
-        className="flex size-7 items-center justify-center rounded-md notion-hover"
+        className="flex size-7 items-center justify-center rounded-md ui-hover"
       >
         <Star className={cn("size-4", detail.isFavorite && "fill-[#f6c050] text-[#f6c050]")} />
       </button>
@@ -129,7 +129,7 @@ export function Topbar({
             <button
               type="button"
               aria-label="Plus d'actions"
-              className="flex size-7 items-center justify-center rounded-md notion-hover"
+              className="flex size-7 items-center justify-center rounded-md ui-hover"
             />
           }
         >
