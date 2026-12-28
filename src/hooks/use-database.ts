@@ -34,6 +34,8 @@ export function useDatabaseQuery(databaseId: string) {
     queryKey: qk.database(databaseId),
     queryFn: () => getDatabase(databaseId),
     enabled: Boolean(databaseId),
+    // The rules of a feature can change many rows at once: refresh what others may have changed.
+    refetchOnWindowFocus: (query) => Boolean(query.state.data?.feature),
   });
 }
 

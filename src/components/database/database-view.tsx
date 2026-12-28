@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { usePageMutations } from "@/hooks/queries";
 import { useDatabaseMutations, useDatabaseQuery } from "@/hooks/use-database";
 import { prefillFromFilters, visibleProperties, type ViewConfig } from "@/lib/database-engine";
+import { featureUI } from "@/marketplace/registry.client";
 import { BoardView } from "./board-view";
 import { CalendarView } from "./calendar-view";
 import { DatabaseContext, type DatabaseCtx } from "./context";
@@ -65,12 +66,15 @@ export function DatabaseView({ databaseId, inline = false }: { databaseId: strin
   if (error) return <div className="py-4 text-sm text-muted-foreground">Database unavailable.</div>;
   if (isLoading || !ctx || !view) return <div className="h-32 animate-pulse rounded bg-muted/50" />;
 
+  const Banner = ctx.data.feature ? featureUI[ctx.data.feature]?.DatabaseBanner : undefined;
+
   return (
     <DatabaseContext.Provider value={ctx}>
       <div className="w-full" data-testid="database-view" data-database-id={databaseId}>
         {inline && (
           <InlineTitle databaseId={databaseId} title={ctx.data.database.title} icon={ctx.data.database.icon} />
         )}
+        {Banner && <Banner data={ctx.data} />}
         <div className="flex min-h-10 items-center gap-2 border-b">
           <ViewTabs activeId={view.id} onSelect={setActiveViewId} />
           <Toolbar search={search} onSearch={setSearch} />

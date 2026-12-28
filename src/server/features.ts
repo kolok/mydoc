@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DynamicFilterValues, PropertyDef, PropertyValue } from "@/lib/database-engine";
 import { db, type DB, type Tx } from "@/lib/db";
-import { databaseProperty, page } from "@/lib/db/schema";
+import { databaseProperty, page, workspace } from "@/lib/db/schema";
 import { features } from "@/marketplace/registry.server";
 import type { Feature, ManagedDatabase, ManagedRow } from "@/marketplace/types";
 
@@ -78,6 +78,11 @@ export async function checkMove(tx: Tx, databaseId: string, row: ManagedRow) {
   await m?.feature.beforeMove?.(tx, m.database, toManagedRow(row));
 }
 
+export function valuesForNew(databaseId: string, props: Property[]): Record<string, PropertyValue> {
+  const m = managerOf(databaseId, props);
+  return m?.feature.onCreate?.(m.database) ?? {};
+}
+
 export async function valuesForCopy(databaseId: string, row: ManagedRow): Promise<Record<string, PropertyValue>> {
   const m = await loadManager(db, databaseId);
   return m?.feature.onDuplicate?.(m.database, toManagedRow(row)) ?? {};
@@ -86,6 +91,14 @@ export async function valuesForCopy(databaseId: string, row: ManagedRow): Promis
 export async function filterValuesOf(databaseId: string, props: Property[]): Promise<DynamicFilterValues> {
   const m = managerOf(databaseId, props);
   return (await m?.feature.filterValues?.(db, m.database)) ?? {};
+}
+
+/** Key of the feature that manages the database, if the workspace has it enabled. */
+export async function enabledFeatureOf(workspaceId: string, databaseId: string, props: Property[]) {
+  const key = managerOf(databaseId, props)?.feature.manifest.key;
+  if (!key) return null;
+  const [ws] = await db.select({ features: workspace.features }).from(workspace).where(eq(workspace.id, workspaceId));
+  return ws?.features[key] === true ? key : null;
 }
 
 function toManagedRow({ id, properties }: ManagedRow): ManagedRow {

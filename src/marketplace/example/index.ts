@@ -1,8 +1,8 @@
 import "server-only";
-import { and, desc, eq, isNull } from "drizzle-orm";
 import { defaultStatusOptions } from "@/lib/database-engine";
 import { databaseProperty, databaseView, page } from "@/lib/db/schema";
 import { positionAfter, positionsAfter } from "@/lib/ordering";
+import { nextRootPosition } from "@/server/tree";
 import type { Feature } from "../types";
 
 /** Smallest possible feature: one database with a managed status. Shown when `MARKETPLACE_EXAMPLE=true`. */
@@ -16,12 +16,6 @@ export const example: Feature = {
   },
 
   async install(tx, { workspaceId, userId }) {
-    const [last] = await tx
-      .select({ position: page.position })
-      .from(page)
-      .where(and(eq(page.workspaceId, workspaceId), isNull(page.parentId)))
-      .orderBy(desc(page.position))
-      .limit(1);
     const [database] = await tx
       .insert(page)
       .values({
@@ -29,7 +23,7 @@ export const example: Feature = {
         kind: "database",
         title: "Example checklist",
         icon: "🧪",
-        position: positionAfter(last?.position),
+        position: await nextRootPosition(tx, workspaceId),
         createdBy: userId,
         lastEditedBy: userId,
       })

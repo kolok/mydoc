@@ -15,7 +15,7 @@ import {
 import { positionAfter, positionBetween } from "@/lib/ordering";
 import { features } from "@/marketplace/registry.server";
 import { ForbiddenError, requirePage, requireUser, requireWorkspace } from "../dal";
-import { checkArchive, checkMove, valuesForCopy } from "../features";
+import { checkArchive, checkMove, valuesForCopy, valuesForNew } from "../features";
 import { ancestors, subtreeIds } from "../tree";
 import { createDatabaseSchema } from "../database-schema";
 
@@ -116,6 +116,13 @@ export async function createPage(input: z.input<typeof createSchema>) {
   if (idx >= 0) position = positionBetween(siblings[idx].position, siblings[idx + 1]?.position ?? null);
   else position = positionAfter(siblings.at(-1)?.position);
 
+  const properties =
+    parentKind === "database"
+      ? valuesForNew(
+          data.parentId!,
+          await db.select().from(databaseProperty).where(eq(databaseProperty.databaseId, data.parentId!)),
+        )
+      : {};
   const [created] = await db
     .insert(page)
     .values({
@@ -125,6 +132,7 @@ export async function createPage(input: z.input<typeof createSchema>) {
       kind: data.kind,
       title: data.title ?? "",
       icon: data.icon ?? null,
+      properties,
       position,
       createdBy: user.id,
       lastEditedBy: user.id,
