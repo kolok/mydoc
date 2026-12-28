@@ -1,6 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
-import postgres from "postgres";
-import { e2eEnv } from "./env";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { waitEditorSynced } from "./helpers";
 
 const database = (page: Page, title: string) =>
@@ -8,7 +6,17 @@ const database = (page: Page, title: string) =>
     .getByTestId("inline-database")
     .filter({ has: page.locator(`input[aria-label="Database title"][value="${title}"]`) });
 
-test("sprints: enabling the feature opens a page with both databases", async ({ page }) => {
+async function addRow(page: Page, table: Locator, title: string) {
+  const count = await table.getByTestId("table-row").count();
+  await table.getByTestId("table-new-row").click();
+  await expect(table.getByTestId("table-row")).toHaveCount(count + 1);
+  await table.getByTestId("table-row").last().getByTestId("cell-title").click();
+  await page.getByTestId("cell-input").fill(title);
+  await page.keyboard.press("Enter");
+  await expect(table.getByTestId("table-row").filter({ hasText: title })).toHaveCount(1);
+}
+
+test("sprints: enable, plan, change the current sprint and carry unfinished tasks over", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("sidebar").getByRole("link", { name: "Marketplace" }).click();
   const card = page.getByTestId("feature-sprint");
@@ -16,35 +24,59 @@ test("sprints: enabling the feature opens a page with both databases", async ({ 
   await expect(page.getByTestId("page-title")).toHaveValue("Sprints");
   await waitEditorSynced(page);
   const [tasks, sprints] = [database(page, "Tasks"), database(page, "Sprints")];
-  await expect(tasks.getByTestId("sprint-banner")).toHaveText("No current sprint");
-  await expect(sprints.getByTestId("sprint-banner")).toHaveText("No current sprint");
+  await expect(tasks.getByTestId("sprint-banner")).toContainText("No current sprint");
+  await expect(sprints.getByTestId("sprint-banner")).toContainText("No current sprint");
   const url = page.url();
 
   // A new sprint is planned, and its state cannot be edited.
-  await sprints.getByTestId("table-new-row").click();
-  const state = sprints.getByTestId("table-row").getByTestId("cell-status");
-  await expect(state).toHaveText("Planned");
-  await state.click();
+  await addRow(page, sprints, "Sprint 1");
+  await addRow(page, sprints, "Sprint 2");
+  const stateOf = (title: string) =>
+    sprints.getByTestId("table-row").filter({ hasText: title }).getByTestId("cell-status");
+  await expect(stateOf("Sprint 1")).toHaveText("Planned");
+  await stateOf("Sprint 1").click();
   await expect(page.getByTestId("option-picker")).toHaveCount(0);
   await sprints.getByTestId("column-header").filter({ hasText: "State" }).click();
   await expect(page.getByTestId("property-managed")).toBeVisible();
   await expect(page.getByTestId("options-editor-item")).toHaveCount(0);
   await page.keyboard.press("Escape");
 
-  // Changing the current sprint is not in the interface yet: set it in the database.
-  const sql = postgres(e2eEnv.DATABASE_URL, { max: 1 });
-  await sql`
-    UPDATE page SET title = 'Sprint 1', properties = page.properties || jsonb_build_object(p.id::text, 'current')
-    FROM database_property p
-    WHERE p.database_id = page.parent_id AND p.config->>'systemKey' = 'sprint.sprints.state'`;
-  await sql.end();
-  await page.reload();
-  await expect(tasks.getByTestId("sprint-banner")).toHaveText("Current sprintSprint 1");
+  // Start the first sprint.
+  const dialog = page.getByTestId("change-sprint-dialog");
+  await tasks.getByTestId("change-sprint").click();
+  await dialog.getByRole("radio", { name: "Sprint 1" }).click();
+  await expect(dialog.getByTestId("sprint-preview")).toContainText("No task is moved.");
+  await dialog.getByTestId("confirm-sprint").click();
+  await expect(dialog).toHaveCount(0);
+  await expect(tasks.getByTestId("sprint-banner")).toContainText("Sprint 1");
+  await expect(stateOf("Sprint 1")).toHaveText("Current");
 
-  // A task created on the board joins the current sprint.
-  await expect(tasks.getByTestId("board-card")).toHaveCount(0);
-  await tasks.getByTestId("board-column").filter({ hasText: "To do" }).getByTestId("board-new").click();
+  // Tasks created on the board join it: one to do, one done.
+  const column = (name: string) => tasks.getByTestId("board-column").filter({ hasText: name });
+  await column("To do").getByTestId("board-new").click();
+  await expect(column("To do").getByTestId("board-card")).toHaveCount(1);
+  await column("Done").getByTestId("board-new").click();
+  await expect(column("Done").getByTestId("board-card")).toHaveCount(1);
+
+  // The current sprint cannot be removed, and the reason is displayed.
+  const sprint1 = sprints.getByTestId("table-row").filter({ hasText: "Sprint 1" });
+  await sprint1.hover();
+  await sprint1.getByRole("checkbox").click();
+  await sprints.getByTestId("selection-bar").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("“Sprint 1” is the current sprint. Choose another one first.")).toBeVisible();
+  await expect(sprint1).toHaveCount(1);
+
+  // Next sprint: only the unfinished task follows.
+  await sprints.getByTestId("change-sprint").click();
+  await expect(dialog.getByTestId("sprint-preview")).toHaveText(
+    "1 unfinished task will move to Sprint 2. 1 done task will stay in Sprint 1. Sprint 1 will be closed.",
+  );
+  await dialog.getByTestId("confirm-sprint").click();
+  await expect(sprints.getByTestId("sprint-banner")).toContainText("Sprint 2");
+  await expect(stateOf("Sprint 1")).toHaveText("Closed");
+  await expect(stateOf("Sprint 2")).toHaveText("Current");
   await expect(tasks.getByTestId("board-card")).toHaveCount(1);
+  await expect(column("To do").getByTestId("board-card")).toContainText("Sprint 2");
   await page.reload();
   await expect(tasks.getByTestId("board-card")).toHaveCount(1);
 

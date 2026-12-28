@@ -20,6 +20,7 @@ import {
 import { db } from "@/lib/db";
 import { databaseProperty, databaseView, page, user, workspaceMember } from "@/lib/db/schema";
 import { positionAfter, positionBetween } from "@/lib/ordering";
+import { reportRefusal } from "@/lib/refusal";
 import { ForbiddenError, requirePage } from "../dal";
 import { checkArchive, enabledFeatureOf, filterValuesOf, isReadOnly, valuesForNew } from "../features";
 import { patchProperties } from "../row-properties";
@@ -537,8 +538,10 @@ export async function archiveRows(rowIds: string[]) {
   const ids = z.array(z.uuid()).max(500).parse(rowIds);
   for (const id of ids) await requireRow(id);
   if (!ids.length) return;
-  await db.transaction(async (tx) => {
-    await checkArchive(tx, ids);
-    await tx.update(page).set({ archivedAt: new Date() }).where(inArray(page.id, ids));
-  });
+  return reportRefusal(() =>
+    db.transaction(async (tx) => {
+      await checkArchive(tx, ids);
+      await tx.update(page).set({ archivedAt: new Date() }).where(inArray(page.id, ids));
+    }),
+  );
 }

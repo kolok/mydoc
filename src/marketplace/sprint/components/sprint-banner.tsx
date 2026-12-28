@@ -1,17 +1,21 @@
 "use client";
 import { Flag } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { pageTitle } from "@/components/common/page-icon";
 import { useDatabaseQuery, type DatabaseData } from "@/hooks/use-database";
 import { KEYS, STATE } from "../keys";
+import { ChangeSprintDialog } from "./change-sprint-dialog";
 
-/** Shown above both databases: the current sprint. */
+/** Shown above both databases: the current sprint, and the button to change it. */
 export function SprintBanner({ data }: { data: DatabaseData }) {
   const link = data.properties.find((p) => p.config.systemKey === KEYS.taskSprint);
   const { data: sprints } = useDatabaseQuery(link?.config.relationDatabaseId ?? data.database.id);
+  const [changing, setChanging] = useState(false);
   if (!sprints) return null;
   const state = sprints.properties.find((p) => p.config.systemKey === KEYS.sprintState);
-  const current = state && sprints.rows.find((r) => r.properties[state.id] === STATE.current);
+  if (!state) return null;
+  const current = sprints.rows.find((r) => r.properties[state.id] === STATE.current);
 
   return (
     <div
@@ -31,6 +35,19 @@ export function SprintBanner({ data }: { data: DatabaseData }) {
         </>
       ) : (
         <span className="text-muted-foreground">No current sprint</span>
+      )}
+      {sprints.canEdit && (
+        <>
+          <button
+            type="button"
+            onClick={() => setChanging(true)}
+            data-testid="change-sprint"
+            className="ui-hover ml-auto shrink-0 rounded px-2 py-0.5 text-sm"
+          >
+            Change sprint
+          </button>
+          <ChangeSprintDialog open={changing} sprints={sprints} state={state} onClose={() => setChanging(false)} />
+        </>
       )}
     </div>
   );
