@@ -1,3 +1,44 @@
+import type { PropertyConfig, PropertyDef, PropertyValue, SelectOption } from "./types";
+import { coerceValue } from "./values";
+
+/** Options of a new status property. */
+export function defaultStatusOptions(): SelectOption[] {
+  return [
+    { id: "todo", name: "To do", color: "gray" },
+    { id: "doing", name: "In progress", color: "blue" },
+    { id: "done", name: "Done", color: "green", done: true },
+  ];
+}
+
+/**
+ * Config sent by a client, with the server-managed fields taken from the stored one.
+ * The target of a feature-managed relation cannot change either.
+ */
+export function mergeConfig(stored: PropertyConfig, incoming: PropertyConfig): PropertyConfig {
+  const config = { ...incoming };
+  delete config.relationLimit;
+  delete config.systemKey;
+  if (stored.relationLimit) config.relationLimit = stored.relationLimit;
+  if (stored.systemKey) {
+    config.systemKey = stored.systemKey;
+    config.relationDatabaseId = stored.relationDatabaseId;
+  }
+  return config;
+}
+
+/** Keeps the known, writable properties of a new row and normalizes their values. */
+export function sanitizeProperties(
+  input: Record<string, PropertyValue>,
+  props: PropertyDef[],
+): Record<string, PropertyValue> {
+  const out: Record<string, PropertyValue> = {};
+  for (const p of props) {
+    if (["title", "created_time", "last_edited_time"].includes(p.type) || !Object.hasOwn(input, p.id)) continue;
+    out[p.id] = coerceValue(input[p.id], p);
+  }
+  return out;
+}
+
 /** Name for a duplicated property: "Name (copy)", then "Name (copy 2)", … avoiding existing names. */
 export function copyPropertyName(name: string, existing: string[]): string {
   const taken = new Set(existing);

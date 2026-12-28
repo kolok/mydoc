@@ -13,6 +13,7 @@ description: >-
 make check        # same as pnpm verify (CI uses make targets)
 pnpm verify       # typecheck + format:check + lint + vitest
 make fix          # prettier --write + eslint --fix
+pnpm test:integration  # server actions against the test Postgres (5443), wiped on each run
 pnpm test:e2e     # Playwright (ports 3200/3201, mocked ProConnect)
 ```
 

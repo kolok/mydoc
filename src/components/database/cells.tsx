@@ -11,6 +11,7 @@ import { useDatabaseQuery, type DatabaseData } from "@/hooks/use-database";
 import {
   getRowValue,
   isDateValue,
+  type DynamicFilterValues,
   type PropertyDef,
   type PropertyValue,
   type Row,
@@ -393,15 +394,44 @@ function RelationEditor({
   value: string[];
   onChange: (v: PropertyValue) => void;
 }) {
-  const { data } = useDatabaseQuery(prop.config.relationDatabaseId ?? "");
+  const single = prop.config.relationLimit === 1;
+  return (
+    <RelationPicker
+      databaseId={prop.config.relationDatabaseId}
+      value={value}
+      onToggle={(id) => {
+        if (value.includes(id)) onChange(value.filter((x) => x !== id));
+        else onChange(single ? [id] : [...value, id]);
+      }}
+    />
+  );
+}
+
+/** Searchable list of the rows of a linked database, preceded by the `$name` values when given. */
+export function RelationPicker({
+  databaseId,
+  value,
+  dynamic = {},
+  onToggle,
+}: {
+  databaseId: string | undefined;
+  value: string[];
+  dynamic?: DynamicFilterValues;
+  onToggle: (id: string) => void;
+}) {
+  const { data } = useDatabaseQuery(databaseId ?? "");
   const [q, setQ] = useState("");
-  if (!prop.config.relationDatabaseId)
+  if (!databaseId)
     return (
       <div className="p-2 text-sm text-muted-foreground">Choose a target database in the property menu first.</div>
     );
-  const rows = (data?.rows ?? []).filter((r) => pageTitle(r.title).toLowerCase().includes(q.toLowerCase()));
+  const matches = (label: string) => label.toLowerCase().includes(q.toLowerCase());
+  const items = [
+    ...Object.entries(dynamic).map(([id, d]) => ({ id, label: d.label, icon: null })),
+    ...(data?.rows ?? []).map((r) => ({ id: r.id, label: pageTitle(r.title), icon: r.icon })),
+  ].filter((i) => matches(i.label));
   return (
-    <div className="-m-1.5 w-72 p-1">
+    <div className="-m-1.5 w-72 p-1" data-testid="relation-picker">
       <input
         autoFocus
         value={q}
@@ -410,16 +440,16 @@ function RelationEditor({
         className="mb-1 h-7 w-full rounded border border-input bg-muted px-2 text-sm outline-none"
       />
       <div className="max-h-64 overflow-y-auto">
-        {rows.map((r) => (
+        {items.map((i) => (
           <button
-            key={r.id}
+            key={i.id}
             type="button"
-            onClick={() => onChange(value.includes(r.id) ? value.filter((x) => x !== r.id) : [...value, r.id])}
+            onClick={() => onToggle(i.id)}
             className="flex h-7 w-full items-center gap-2 rounded px-2 text-sm ui-hover"
           >
-            <PageIcon icon={r.icon} size={16} />
-            <span className="flex-1 truncate text-left">{pageTitle(r.title)}</span>
-            {value.includes(r.id) && <Check className="size-4" />}
+            {!Object.hasOwn(dynamic, i.id) && <PageIcon icon={i.icon} size={16} />}
+            <span className="flex-1 truncate text-left">{i.label}</span>
+            {value.includes(i.id) && <Check className="size-4" />}
           </button>
         ))}
       </div>

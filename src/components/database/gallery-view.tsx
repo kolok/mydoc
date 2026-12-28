@@ -6,7 +6,7 @@ import { useDb } from "./context";
 import { useViewRows } from "./table-view";
 
 export function GalleryView({ search }: { search: string }) {
-  const { openRow, canEdit, mutations } = useDb();
+  const { openRow, canEdit, addRow } = useDb();
   const rows = useViewRows(search);
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4 pt-4 pb-4" data-testid="gallery-view">
@@ -29,7 +29,7 @@ export function GalleryView({ search }: { search: string }) {
       {canEdit && (
         <button
           type="button"
-          onClick={() => mutations.addRow.mutate({})}
+          onClick={() => addRow()}
           className="flex min-h-[200px] items-center justify-center gap-1.5 rounded-md text-sm text-faint ring-1 ring-foreground/10 ui-hover"
         >
           <Plus className="size-4" /> New page

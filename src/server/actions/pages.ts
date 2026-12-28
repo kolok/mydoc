@@ -304,9 +304,12 @@ export async function duplicatePage(pageId: string) {
     const props = await db.select().from(databaseProperty).where(eq(databaseProperty.databaseId, pageId));
     const idMap = new Map<string, string>();
     for (const prop of props) {
+      // The copy is an ordinary database: no feature manages it.
+      const config = { ...prop.config };
+      delete config.systemKey;
       const [np] = await db
         .insert(databaseProperty)
-        .values({ databaseId: copy.id, name: prop.name, type: prop.type, config: prop.config, position: prop.position })
+        .values({ databaseId: copy.id, name: prop.name, type: prop.type, config, position: prop.position })
         .returning();
       idMap.set(prop.id, np.id);
     }

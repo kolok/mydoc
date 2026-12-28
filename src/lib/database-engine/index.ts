@@ -5,13 +5,19 @@ export * from "./sort";
 export * from "./group";
 export * from "./properties";
 
-import type { PropertyDef, Row, ViewConfig } from "./types";
+import type { DynamicFilterValues, PropertyDef, Row, ViewConfig } from "./types";
 import { filterRows } from "./filter";
 import { sortRows } from "./sort";
 
 /** Full view pipeline: filters → search → sorts. */
-export function applyView(rows: Row[], props: PropertyDef[], config: ViewConfig, search?: string): Row[] {
-  return sortRows(filterRows(rows, config.filters ?? [], props, search), config.sorts ?? [], props);
+export function applyView(
+  rows: Row[],
+  props: PropertyDef[],
+  config: ViewConfig,
+  search?: string,
+  dynamic?: DynamicFilterValues,
+): Row[] {
+  return sortRows(filterRows(rows, config.filters ?? [], props, search, dynamic), config.sorts ?? [], props);
 }
 
 /** Visible properties for a view in order (title is always first). */

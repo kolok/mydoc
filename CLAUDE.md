@@ -38,6 +38,7 @@ Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
 | Dev (web :3100 + collab :3101)                         | `pnpm dev`                                                               |
 | Quick check                                            | `pnpm verify` or `make check` (typecheck + format-check + lint + vitest) |
 | Auto-fix (prettier + eslint)                           | `make fix`                                                               |
+| Server actions against the test DB (port 5443)         | `pnpm test:integration`                                                  |
 | E2E (dedicated DB, ports 3200/3201, mocked ProConnect) | `pnpm test:e2e`                                                          |
 
 ## Agent harness

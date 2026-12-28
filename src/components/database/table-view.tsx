@@ -25,8 +25,8 @@ const TITLE_WIDTH = 280;
 export function useViewRows(search: string) {
   const { data, view } = useDb();
   return useMemo(
-    () => applyView(data.rows, data.properties, view.config, search),
-    [data.rows, data.properties, view.config, search],
+    () => applyView(data.rows, data.properties, view.config, search, data.filterValues),
+    [data.rows, data.properties, view.config, search, data.filterValues],
   );
 }
 
@@ -190,12 +190,12 @@ function GroupSection({
 }
 
 function NewRowButton({ properties }: { properties?: Record<string, PropertyValue> }) {
-  const { mutations } = useDb();
+  const { addRow } = useDb();
   return (
     <button
       type="button"
       data-testid="table-new-row"
-      onClick={() => mutations.addRow.mutate({ properties })}
+      onClick={() => addRow(properties)}
       className="flex h-[33px] w-full items-center gap-1.5 border-b pl-9 text-sm text-faint ui-hover"
     >
       <Plus className="size-4" /> New page

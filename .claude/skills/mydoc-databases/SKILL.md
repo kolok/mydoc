@@ -19,6 +19,16 @@ description: >-
 - Engine: `src/lib/database-engine/` (filters, sorts, groups, coercion)
 - **Every addition here = unit test** (vitest)
 
+## Writing row values
+
+- Never write the whole `page.properties` object back: use `patchProperties` (`src/server/row-properties.ts`), which
+  only changes the given keys. Otherwise concurrent edits of the same row are lost.
+- `config.relationLimit` and `config.systemKey` are set by the server only (`mergeConfig` ignores client values).
+  A property with a `systemKey` is managed by a feature: it can be renamed, not retyped, duplicated or deleted.
+- Status options with `done: true` count as finished. Never test the option name or id.
+- Relation filters accept `$name` values, resolved from `filterValues` (returned by `getDatabase`).
+- Create rows from a view with `addRow` from `useDb()`: it prefills the values required by the view filters.
+
 ## UI & client state
 
 - Views: `src/components/database/` (table, Kanban, list, gallery, calendar)

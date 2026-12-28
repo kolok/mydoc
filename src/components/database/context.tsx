@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext } from "react";
-import type { PropertyDef, ViewConfig, ViewType } from "@/lib/database-engine";
+import type { PropertyDef, PropertyValue, ViewConfig, ViewType } from "@/lib/database-engine";
 import type { DatabaseData } from "@/hooks/use-database";
 import type { useDatabaseMutations } from "@/hooks/use-database";
 
@@ -16,6 +16,8 @@ export interface DatabaseCtx {
   visibleProps: PropertyDef[];
   titleProp: PropertyDef;
   openRow: (rowId: string) => void;
+  /** Creates a row that matches the filters of the current view. */
+  addRow: (properties?: Record<string, PropertyValue>, onCreated?: (rowId: string) => void) => void;
   updateConfig: (config: Partial<ViewConfig>) => void;
 }
 

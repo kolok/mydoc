@@ -7,7 +7,7 @@ import { useDb } from "./context";
 import { useViewRows } from "./table-view";
 
 export function ListView({ search }: { search: string }) {
-  const { visibleProps, data, openRow, canEdit, mutations } = useDb();
+  const { visibleProps, data, openRow, canEdit, addRow } = useDb();
   const rows = useViewRows(search);
   const props = visibleProps.filter((p) => p.type !== "title");
   return (
@@ -37,7 +37,7 @@ export function ListView({ search }: { search: string }) {
       {canEdit && (
         <button
           type="button"
-          onClick={() => mutations.addRow.mutate({})}
+          onClick={() => addRow()}
           className="flex h-9 w-full items-center gap-2 rounded-md px-1.5 text-sm text-faint ui-hover"
         >
           <Plus className="size-4" /> New page

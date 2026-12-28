@@ -4,6 +4,7 @@ import { nanoid } from "nanoid";
 import { useState } from "react";
 import { MenuButton, MenuLabel, MenuSeparator } from "@/components/common/menu-item";
 import { OptionPill } from "@/components/common/option-pill";
+import { pageTitle } from "@/components/common/page-icon";
 import { PropertyIcon } from "@/components/common/property-icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -12,16 +13,20 @@ import {
   OPERATORS_BY_TYPE,
   operatorNeedsValue,
   VIEW_TYPES,
+  type DynamicFilterValues,
   type Filter as FilterT,
   type FilterOperator,
   type PropertyDef,
+  type Row,
 } from "@/lib/database-engine";
+import { useDatabaseQuery } from "@/hooks/use-database";
 import { cn } from "@/lib/utils";
+import { RelationPicker } from "./cells";
 import { useDb } from "./context";
 import { VIEW_META } from "./view-meta";
 
 export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: string) => void }) {
-  const { view, data, updateConfig, mutations, canEdit, openRow } = useDb();
+  const { view, data, updateConfig, addRow, canEdit, openRow } = useDb();
   const [searchOpen, setSearchOpen] = useState(Boolean(search));
   const filters = view.config.filters ?? [];
   const sorts = view.config.sorts ?? [];
@@ -98,17 +103,7 @@ export function Toolbar({ search, onSearch }: { search: string; onSearch: (s: st
           type="button"
           data-testid="new-row"
           onClick={() => {
-            const props: Record<string, unknown> = {};
-            // « is » filters on a select pre-fill the new row.
-            for (const f of filters) {
-              const p = data.properties.find((x) => x.id === f.propertyId);
-              if (p && f.operator === "equals" && f.value && ["select", "status"].includes(p.type))
-                props[p.id] = f.value;
-            }
-            mutations.addRow.mutate(
-              { properties: props as never },
-              { onSuccess: (row) => view.type !== "table" && openRow(row.id) },
-            );
+            addRow(undefined, (id) => view.type !== "table" && openRow(id));
           }}
           className="ml-1 flex h-7 items-center gap-1 rounded-md bg-primary pr-1.5 pl-2 text-sm font-medium text-primary-foreground hover:bg-[#0077d4]"
         >
@@ -232,11 +227,17 @@ export function FilterSortBar() {
   );
 }
 
-function filterSummary(f: FilterT, prop: PropertyDef) {
+function filterSummary(f: FilterT, prop: PropertyDef, dynamic: DynamicFilterValues, linkedRows: Row[] | undefined) {
   if (!operatorNeedsValue(f.operator)) return OPERATOR_LABELS[f.operator];
   if (f.value === null || f.value === undefined || f.value === "") return "";
   if (["select", "status", "multi_select"].includes(prop.type)) {
     return prop.config.options?.find((o) => o.id === f.value)?.name ?? "";
+  }
+  if (prop.type === "relation") {
+    const id = String(f.value);
+    if (Object.hasOwn(dynamic, id)) return dynamic[id].label;
+    const row = linkedRows?.find((r) => r.id === id);
+    return row ? pageTitle(row.title) : "…";
   }
   return String(f.value);
 }
@@ -246,7 +247,9 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
   const filters = view.config.filters ?? [];
   const set = (patch: Partial<FilterT>) =>
     updateConfig({ filters: filters.map((x) => (x.id === filter.id ? { ...x, ...patch } : x)) });
-  const summary = filterSummary(filter, prop);
+  const linkedId = prop.type === "relation" ? prop.config.relationDatabaseId : undefined;
+  const { data: linked } = useDatabaseQuery(linkedId ?? "");
+  const summary = filterSummary(filter, prop, data.filterValues, linked?.rows);
   const isOptions = ["select", "status", "multi_select"].includes(prop.type);
   const isDate = ["date", "created_time", "last_edited_time"].includes(prop.type);
 
@@ -312,6 +315,13 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
                 </button>
               ))}
             </div>
+          ) : prop.type === "relation" ? (
+            <RelationPicker
+              databaseId={linkedId}
+              value={filter.value ? [String(filter.value)] : []}
+              dynamic={data.filterValues}
+              onToggle={(id) => set({ value: filter.value === id ? null : id })}
+            />
           ) : prop.type === "person" ? (
             <select
               value={String(filter.value ?? "")}

@@ -2,12 +2,19 @@ import { describe, expect, it } from "vitest";
 import {
   applyView,
   coerceValue,
+  defaultStatusOptions,
   filterRows,
   groupRows,
+  mergeConfig,
   NO_VALUE,
+  prefillFromFilters,
+  sanitizeProperties,
   sortRows,
   valueForGroup,
   visibleProperties,
+  type Filter,
+  type PropertyDef,
+  type Row,
 } from "@/lib/database-engine";
 import { props, rows } from "./fixtures";
 
@@ -136,5 +143,81 @@ describe("views and conversions", () => {
     expect(coerceValue("2026-05-01T10:00", p("due"))).toEqual({ start: "2026-05-01" });
     expect(coerceValue("unknown", p("status"))).toBeNull();
     expect(coerceValue(["web", "nope"], p("tags"))).toEqual(["web"]);
+  });
+});
+
+describe("relations", () => {
+  const sprint: PropertyDef = {
+    id: "sprint",
+    name: "Sprint",
+    type: "relation",
+    config: { relationDatabaseId: "db", relationLimit: 1 },
+  };
+  const many: PropertyDef = { ...sprint, id: "many", config: { relationDatabaseId: "db" } };
+  const linked = (id: string, sprints: string[] | null): Row => ({
+    ...rows[0],
+    id,
+    properties: { sprint: sprints },
+  });
+  const tasks = [linked("t1", ["s1"]), linked("t2", ["s2"]), linked("t3", null)];
+  const current = (value: string | null) => ({ $current: { label: "Current", value } });
+  const filter = (operator: Filter["operator"], value: string | null): Filter[] => [
+    { id: "1", propertyId: "sprint", operator, value },
+  ];
+
+  it("limits a relation to one row, only when configured", () => {
+    expect(coerceValue(["a", "b"], sprint)).toEqual(["a"]);
+    expect(coerceValue(["a", "b"], many)).toEqual(["a", "b"]);
+    expect(coerceValue([], sprint)).toEqual([]);
+  });
+  it("resolves a dynamic filter value", () => {
+    expect(ids(filterRows(tasks, filter("contains", "$current"), [sprint], "", current("s1")))).toEqual(["t1"]);
+    expect(ids(filterRows(tasks, filter("not_contains", "$current"), [sprint], "", current("s1")))).toEqual([
+      "t2",
+      "t3",
+    ]);
+  });
+  it("shows nothing when the dynamic value is empty or unknown", () => {
+    expect(filterRows(tasks, filter("contains", "$current"), [sprint], "", current(null))).toEqual([]);
+    expect(filterRows(tasks, filter("contains", "$current"), [sprint])).toEqual([]);
+  });
+  it("leaves a text filter starting with $ alone", () => {
+    const priced = [{ ...rows[0], title: "$current price" }];
+    const f: Filter[] = [{ id: "1", propertyId: "title", operator: "contains", value: "$current" }];
+    expect(filterRows(priced, f, props, "", current("s1"))).toHaveLength(1);
+  });
+  it("prefills a new row from the view filters", () => {
+    const all = [...props, sprint, many];
+    expect(prefillFromFilters(filter("contains", "$current"), all, current("s1"))).toEqual({ sprint: ["s1"] });
+    expect(prefillFromFilters(filter("contains", "$current"), all, current(null))).toEqual({});
+    expect(prefillFromFilters(filter("not_contains", "s1"), all)).toEqual({});
+    const status: Filter = { id: "2", propertyId: "status", operator: "equals", value: "todo" };
+    const title: Filter = { id: "3", propertyId: "title", operator: "equals", value: "x" };
+    expect(prefillFromFilters([status, title], all)).toEqual({ status: "todo" });
+    const both = ["a", "b"].map((value): Filter => ({ id: value, propertyId: "many", operator: "contains", value }));
+    expect(prefillFromFilters(both, all)).toEqual({ many: ["a", "b"] });
+  });
+});
+
+describe("server-managed settings", () => {
+  it("mergeConfig keeps managed fields and ignores those sent by a client", () => {
+    const stored = { systemKey: "sprint.tasks.sprint", relationLimit: 1, relationDatabaseId: "db" } as const;
+    expect(mergeConfig(stored, { relationDatabaseId: "other" })).toEqual(stored);
+    expect(mergeConfig({}, { systemKey: "forged", relationLimit: 1, relationDatabaseId: "other" })).toEqual({
+      relationDatabaseId: "other",
+    });
+  });
+  it("sanitizeProperties drops unknown and computed properties and normalizes values", () => {
+    expect(sanitizeProperties({ title: "x", nope: 1, status: "unknown", budget: "12,5" }, props)).toEqual({
+      status: null,
+      budget: 12.5,
+    });
+  });
+  it("only « Done » counts as done by default", () => {
+    expect(
+      defaultStatusOptions()
+        .filter((o) => o.done)
+        .map((o) => o.id),
+    ).toEqual(["done"]);
   });
 });
