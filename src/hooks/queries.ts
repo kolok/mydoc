@@ -21,6 +21,7 @@ export const qk = {
   page: (id: string) => ["page", id] as const,
   database: (id: string) => ["database", id] as const,
   trash: (ws: string) => ["trash", ws] as const,
+  features: (ws: string) => ["features", ws] as const,
   members: (ws: string) => ["members", ws] as const,
 };
 
@@ -124,6 +125,7 @@ export function usePageMutations(workspaceId: string) {
       });
       qc.invalidateQueries({ queryKey: qk.page(id) });
       qc.invalidateQueries({ queryKey: qk.trash(workspaceId) });
+      qc.invalidateQueries({ queryKey: qk.features(workspaceId) });
       qc.invalidateQueries({ queryKey: ["database"] });
     },
     onSettled: invalidate,
@@ -135,6 +137,7 @@ export function usePageMutations(workspaceId: string) {
     onSuccess: (_r, id) => {
       qc.invalidateQueries({ queryKey: qk.page(id) });
       qc.invalidateQueries({ queryKey: qk.trash(workspaceId) });
+      qc.invalidateQueries({ queryKey: qk.features(workspaceId) });
       qc.invalidateQueries({ queryKey: ["database"] });
     },
     onSettled: invalidate,

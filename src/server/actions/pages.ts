@@ -13,7 +13,9 @@ import {
   type Page,
 } from "@/lib/db/schema";
 import { positionAfter, positionBetween } from "@/lib/ordering";
+import { features } from "@/marketplace/registry.server";
 import { ForbiddenError, requirePage, requireUser, requireWorkspace } from "../dal";
+import { checkArchive, checkMove, valuesForCopy } from "../features";
 import { ancestors, subtreeIds } from "../tree";
 import { createDatabaseSchema } from "../database-schema";
 
@@ -55,6 +57,7 @@ export async function getSidebar(workspaceId: string) {
     workspaces,
     pages: pages as SidebarPage[],
     favorites: favs.map((f) => f.pageId),
+    hasMarketplace: features.length > 0,
   };
 }
 
@@ -191,20 +194,26 @@ export async function movePage(
   } else {
     position = positionAfter(siblings.at(-1)?.position);
   }
-  await db
-    .update(page)
-    .set({ parentId: target.parentId, parentKind, position, updatedAt: new Date() })
-    .where(eq(page.id, pageId));
+  await db.transaction(async (tx) => {
+    if (p.parentKind === "database" && p.parentId && p.parentId !== target.parentId) await checkMove(tx, p.parentId, p);
+    await tx
+      .update(page)
+      .set({ parentId: target.parentId, parentKind, position, updatedAt: new Date() })
+      .where(eq(page.id, pageId));
+  });
 }
 
 export async function archivePage(pageId: string) {
   await requirePage(pageId, "edit");
   const ids = await subtreeIds(pageId);
   const now = new Date();
-  await db
-    .update(page)
-    .set({ archivedAt: now })
-    .where(and(inArray(page.id, ids), isNull(page.archivedAt)));
+  await db.transaction(async (tx) => {
+    await checkArchive(tx, [pageId]);
+    await tx
+      .update(page)
+      .set({ archivedAt: now })
+      .where(and(inArray(page.id, ids), isNull(page.archivedAt)));
+  });
 }
 
 export async function restorePage(pageId: string) {
@@ -225,9 +234,12 @@ export async function restorePage(pageId: string) {
 }
 
 export async function deletePagePermanently(pageId: string) {
-  await requirePage(pageId, "edit");
+  const { page: p } = await requirePage(pageId, "edit");
   const ids = await subtreeIds(pageId);
-  await db.delete(page).where(inArray(page.id, ids));
+  await db.transaction(async (tx) => {
+    if (!p.archivedAt) await checkArchive(tx, [pageId]);
+    await tx.delete(page).where(inArray(page.id, ids));
+  });
 }
 
 export async function getTrash(workspaceId: string) {
@@ -281,6 +293,7 @@ export async function duplicatePage(pageId: string) {
     )
     .orderBy(asc(page.position));
   const i = siblings.findIndex((s) => s.id === pageId);
+  const overrides = src.parentKind === "database" && src.parentId ? await valuesForCopy(src.parentId, src) : {};
   const [copy] = await db
     .insert(page)
     .values({
@@ -291,7 +304,7 @@ export async function duplicatePage(pageId: string) {
       title: src.title ? `${src.title} (copie)` : "",
       icon: src.icon,
       coverUrl: src.coverUrl,
-      properties: src.properties,
+      properties: { ...src.properties, ...overrides },
       fullWidth: src.fullWidth,
       position: positionBetween(src.position, siblings[i + 1]?.position ?? null),
       createdBy: user.id,

@@ -11,7 +11,6 @@ import {
   PROPERTY_TYPES,
   sanitizeProperties,
   VIEW_TYPES,
-  type DynamicFilterValues,
   type PropertyConfig,
   type PropertyDef,
   type PropertyValue,
@@ -22,6 +21,7 @@ import { db } from "@/lib/db";
 import { databaseProperty, databaseView, page, user, workspaceMember } from "@/lib/db/schema";
 import { positionAfter, positionBetween } from "@/lib/ordering";
 import { ForbiddenError, requirePage } from "../dal";
+import { checkArchive, filterValuesOf, isReadOnly } from "../features";
 import { patchProperties } from "../row-properties";
 
 async function requireDatabase(databaseId: string, access: "read" | "edit" = "read") {
@@ -95,8 +95,8 @@ export async function getDatabase(databaseId: string) {
       position: r.position,
     })),
     members,
-    /** `$name` relation filter values, provided by the features enabled in the workspace. */
-    filterValues: {} as DynamicFilterValues,
+    /** `$name` relation filter values, provided by the feature that manages the database. */
+    filterValues: await filterValuesOf(databaseId, props),
     canEdit: role !== "viewer",
   };
 }
@@ -158,6 +158,8 @@ export async function updateProperty(
   if (data.type === "title" && prop.type !== "title") throw new Error("A database has only one title property");
 
   if (data.type && data.type !== prop.type) assertNotManaged(prop, "change type");
+
+  if (data.config && isReadOnly(prop)) assertNotManaged(prop, "be reconfigured");
 
   let config = data.config ? mergeConfig(prop.config, data.config) : prop.config;
   if (data.type && data.type !== prop.type) {
@@ -470,7 +472,10 @@ export async function createRow(
       parentKind: "database",
       kind: "page",
       title: input.title ?? "",
-      properties: sanitizeProperties(properties, props),
+      properties: sanitizeProperties(
+        properties,
+        props.filter((p) => !isReadOnly(p)),
+      ),
       position,
       createdBy: user.id,
       lastEditedBy: user.id,
@@ -486,6 +491,7 @@ export async function updateRowProperty(rowId: string, propertyId: string, value
     .from(databaseProperty)
     .where(and(eq(databaseProperty.id, propertyId), eq(databaseProperty.databaseId, row.parentId!)));
   if (!prop) throw new ForbiddenError("Unknown property");
+  if (isReadOnly(prop)) assertNotManaged(prop, "be edited directly");
   if (prop.type === "title") {
     await db
       .update(page)
@@ -524,5 +530,9 @@ export async function moveRow(rowId: string, target: { beforeId?: string | null;
 export async function archiveRows(rowIds: string[]) {
   const ids = z.array(z.uuid()).max(500).parse(rowIds);
   for (const id of ids) await requireRow(id);
-  if (ids.length) await db.update(page).set({ archivedAt: new Date() }).where(inArray(page.id, ids));
+  if (!ids.length) return;
+  await db.transaction(async (tx) => {
+    await checkArchive(tx, ids);
+    await tx.update(page).set({ archivedAt: new Date() }).where(inArray(page.id, ids));
+  });
 }

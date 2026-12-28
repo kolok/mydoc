@@ -25,6 +25,11 @@ Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
 - `src/server/actions/*.ts`: server actions (`"use server"`). Each action validates with zod and calls the DAL
   (`src/server/dal.ts`: `requireUser` / `requireWorkspace` / `requirePage`). Export **only** client-callable functions:
   an internal helper exported from a `"use server"` file becomes a public endpoint → put it in `src/server/*.ts`.
+- Marketplace: one folder per feature, `src/marketplace/<feature>/`, listed in `src/marketplace/registry.server.ts`.
+  The rest of the app never imports a feature directly (ESLint checks it): it goes through `src/server/features.ts`.
+  A feature adds **no table, column or migration**: only databases with `systemKey` properties, and rules
+  (`src/marketplace/types.ts`). Its actions start with `requireFeature`. Example: `src/marketplace/example/`,
+  shown when `MARKETPLACE_EXAMPLE=true`.
 - Client: React Query (`src/hooks/queries.ts`, `src/hooks/use-database.ts`) with optimistic updates.
 - A database row = a `page` with `parentKind = "database"`; values in `page.properties[propertyId]`.
 

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { page, workspaceMember, type WorkspaceRole } from "@/lib/db/schema";
+import { page, workspace, workspaceMember, type WorkspaceRole } from "@/lib/db/schema";
 import { roleAllows, type Access } from "@/lib/permissions";
 
 export class ForbiddenError extends Error {
@@ -38,6 +38,14 @@ export async function requireWorkspace(workspaceId: string, access: Access = "re
   const role = await getRole(user.id, workspaceId);
   if (!roleAllows(role, access)) throw new ForbiddenError();
   return { user, role: role! };
+}
+
+/** For the actions of a marketplace feature: the workspace must have enabled it. */
+export async function requireFeature(workspaceId: string, key: string, access: Access = "read") {
+  const res = await requireWorkspace(workspaceId, access);
+  const [ws] = await db.select({ features: workspace.features }).from(workspace).where(eq(workspace.id, workspaceId));
+  if (ws?.features[key] !== true) throw new ForbiddenError("This feature is not enabled in the workspace");
+  return res;
 }
 
 export async function requirePage(pageId: string, access: Access = "read") {

@@ -1,5 +1,6 @@
 "use client";
-import { ChevronsLeft, Home, Plus, Search, Settings, SquarePen, Trash2 } from "lucide-react";
+import { ChevronsLeft, Home, Plus, Search, Settings, SquarePen, Store, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useShell } from "@/components/shell/shell-context";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -51,6 +52,11 @@ export function Sidebar() {
         <SidebarItem icon={<Settings className="size-4" />} onClick={openSettings}>
           Settings and members
         </SidebarItem>
+        {data?.hasMarketplace && (
+          <SidebarItem icon={<Store className="size-4" />} href={`/${workspaceId}/marketplace`}>
+            Marketplace
+          </SidebarItem>
+        )}
       </nav>
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {data && <FavoritesSection data={data} />}
@@ -129,9 +135,9 @@ function SidebarItem({
   const cls = cn("flex h-7 w-full items-center gap-2 rounded-md px-2 text-left ui-hover", className);
   if (href) {
     return (
-      <a href={href} className={cls}>
+      <Link href={href} className={cls}>
         {content}
-      </a>
+      </Link>
     );
   }
   return (

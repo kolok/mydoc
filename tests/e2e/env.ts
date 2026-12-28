@@ -17,6 +17,7 @@ export const e2eEnv: Record<string, string> = {
   PROCONNECT_DISCOVERY_URL: `http://localhost:${MOCK_OIDC_PORT}/.well-known/openid-configuration`,
   PROCONNECT_CLIENT_ID: "mydoc-e2e",
   PROCONNECT_CLIENT_SECRET: "mydoc-e2e-secret",
+  MARKETPLACE_EXAMPLE: "true",
   NEXT_DIST_DIR: ".next-e2e",
 };
 
