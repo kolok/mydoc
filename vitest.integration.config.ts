@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/integration/**/*.test.ts"],
+    include: ["tests/integration/**/*.test.ts", "src/marketplace/**/*.integration.test.ts"],
     environment: "node",
     globalSetup: "tests/integration/global-setup.ts",
     fileParallelism: false,

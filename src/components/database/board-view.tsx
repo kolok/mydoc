@@ -62,6 +62,7 @@ export function BoardView({ search }: { search: string }) {
           ? [groupProp.type === "checkbox" ? "false" : NO_VALUE]
           : [String(current)];
     if (!currentKeys.includes(targetKey)) {
+      if (groupProp.readOnly) return;
       mutations.setCell.mutate({ rowId, propertyId: groupProp.id, value: valueForGroup(groupProp, targetKey) });
     }
     if (beforeId && beforeId !== rowId && !view.config.sorts?.length) mutations.reorderRow.mutate({ rowId, beforeId });

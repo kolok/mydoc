@@ -6,6 +6,7 @@ import { PageIcon, pageTitle } from "@/components/common/page-icon";
 import { DatabaseView } from "@/components/database/database-view";
 import { useShell } from "@/components/shell/shell-context";
 import { useMembers, useSidebar } from "@/hooks/queries";
+import { databaseProps, pageLinkProps } from "./block-props";
 
 function usePageInfo(pageId: string) {
   const { workspaceId } = useShell();
@@ -36,12 +37,12 @@ function PageLinkView({ pageId }: { pageId: string }) {
 }
 
 export const PageLinkBlock = createReactBlockSpec(
-  { type: "pageLink", propSchema: { pageId: { default: "" } }, content: "none" },
+  { type: "pageLink", propSchema: pageLinkProps, content: "none" },
   { render: ({ block }) => <PageLinkView pageId={block.props.pageId} /> },
 );
 
 export const DatabaseBlock = createReactBlockSpec(
-  { type: "database", propSchema: { databaseId: { default: "" } }, content: "none" },
+  { type: "database", propSchema: databaseProps, content: "none" },
   {
     render: ({ block }) => (
       <div contentEditable={false} className="w-full" data-testid="inline-database">

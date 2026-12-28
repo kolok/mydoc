@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**", "collab/**"],
     ignores: ["src/marketplace/**"],
-    rules: noImport(features, "Go through src/marketplace/registry.server.ts instead of importing a feature."),
+    rules: noImport(features, "Go through the registries of src/marketplace instead of importing a feature."),
   },
   ...features
     .map((name) => ({ name, others: features.filter((f) => f !== name) }))

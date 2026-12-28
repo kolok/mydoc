@@ -60,6 +60,8 @@ export interface PropertyDef {
   name: string;
   type: PropertyType;
   config: PropertyConfig;
+  /** Computed by the server: only a feature's own actions may write the values. */
+  readOnly?: boolean;
 }
 
 /** Database row as seen by the engine. */

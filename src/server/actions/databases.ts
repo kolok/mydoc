@@ -21,7 +21,7 @@ import { db } from "@/lib/db";
 import { databaseProperty, databaseView, page, user, workspaceMember } from "@/lib/db/schema";
 import { positionAfter, positionBetween } from "@/lib/ordering";
 import { ForbiddenError, requirePage } from "../dal";
-import { checkArchive, filterValuesOf, isReadOnly } from "../features";
+import { checkArchive, enabledFeatureOf, filterValuesOf, isReadOnly, valuesForNew } from "../features";
 import { patchProperties } from "../row-properties";
 
 async function requireDatabase(databaseId: string, access: "read" | "edit" = "read") {
@@ -79,6 +79,7 @@ export async function getDatabase(databaseId: string) {
       name: p.name,
       type: p.type,
       config: p.config,
+      readOnly: isReadOnly(p),
       position: p.position,
     })) as (PropertyDef & { position: string })[],
     views: views.map((v) => ({ id: v.id, name: v.name, type: v.type, config: v.config, position: v.position })),
@@ -97,6 +98,8 @@ export async function getDatabase(databaseId: string) {
     members,
     /** `$name` relation filter values, provided by the feature that manages the database. */
     filterValues: await filterValuesOf(databaseId, props),
+    /** Key of the feature that manages the database, while it is enabled. */
+    feature: await enabledFeatureOf(dbPage.workspaceId, databaseId, props),
     canEdit: role !== "viewer",
   };
 }
@@ -472,10 +475,13 @@ export async function createRow(
       parentKind: "database",
       kind: "page",
       title: input.title ?? "",
-      properties: sanitizeProperties(
-        properties,
-        props.filter((p) => !isReadOnly(p)),
-      ),
+      properties: {
+        ...sanitizeProperties(
+          properties,
+          props.filter((p) => !isReadOnly(p)),
+        ),
+        ...valuesForNew(databaseId, props),
+      },
       position,
       createdBy: user.id,
       lastEditedBy: user.id,

@@ -165,7 +165,7 @@ export function PropertyEditor({
           </select>
         </div>
       )}
-      {canEdit && OPTION_TYPES.includes(prop.type) && (
+      {canEdit && !prop.readOnly && OPTION_TYPES.includes(prop.type) && (
         <OptionsEditor
           options={prop.config.options ?? []}
           canBeDone={prop.type === "status"}

@@ -1,6 +1,8 @@
 import "server-only";
-import { sql } from "drizzle-orm";
-import { db } from "@/lib/db";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { db, type Tx } from "@/lib/db";
+import { page } from "@/lib/db/schema";
+import { positionAfter } from "@/lib/ordering";
 
 /** IDs of the page and all descendants (sub-pages, DB rows...). */
 export async function subtreeIds(rootId: string): Promise<string[]> {
@@ -22,4 +24,15 @@ export async function ancestors(pageId: string) {
       SELECT p.id, p.parent_id, p.title, p.icon, p.kind, a.depth + 1 FROM page p JOIN a ON p.id = a.parent_id
     ) SELECT id, title, icon, kind, depth FROM a WHERE depth > 0 ORDER BY depth DESC`);
   return rows.map((r) => ({ id: r.id, title: r.title, icon: r.icon, kind: r.kind as "page" | "database" }));
+}
+
+/** Position of a new page at the end of the workspace root. */
+export async function nextRootPosition(tx: Tx, workspaceId: string) {
+  const [last] = await tx
+    .select({ position: page.position })
+    .from(page)
+    .where(and(eq(page.workspaceId, workspaceId), isNull(page.parentId)))
+    .orderBy(desc(page.position))
+    .limit(1);
+  return positionAfter(last?.position);
 }

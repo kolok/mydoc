@@ -192,7 +192,7 @@ export function PropertyCell({
 }) {
   const [editing, setEditing] = useState(false);
   const v = getRowValue(row, prop);
-  const editable = canEdit && !READONLY_TYPES.has(prop.type);
+  const editable = canEdit && !prop.readOnly && !READONLY_TYPES.has(prop.type);
   const base = cn(
     "relative flex w-full min-w-0 items-center gap-1 text-sm",
     variant === "table" ? "h-full min-h-[33px] px-2 py-1.5" : "min-h-[34px] rounded px-1.5 py-1 ui-hover",

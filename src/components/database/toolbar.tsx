@@ -319,7 +319,7 @@ function FilterChip({ filter, prop }: { filter: FilterT; prop: PropertyDef }) {
             <RelationPicker
               databaseId={linkedId}
               value={filter.value ? [String(filter.value)] : []}
-              dynamic={data.filterValues}
+              dynamic={prop.config.systemKey ? data.filterValues : undefined}
               onToggle={(id) => set({ value: filter.value === id ? null : id })}
             />
           ) : prop.type === "person" ? (
