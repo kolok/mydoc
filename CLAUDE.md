@@ -29,8 +29,9 @@ Project skills by area: `.claude/skills/` (start with `mydoc-overview`).
   `registry.client.tsx` for its interface. Its own tests live in its folder (`*.integration.test.ts`, `*.unit.test.ts`).
   The rest of the app never imports a feature directly (ESLint checks it): it goes through `src/server/features.ts`.
   A feature adds **no table, column or migration**: only databases with `systemKey` properties, and rules
-  (`src/marketplace/types.ts`). Its actions start with `requireFeature`. Example: `src/marketplace/example/`.
-  `MARKETPLACE_EXAMPLE=true` shows it, along with the features still in development.
+  (`src/marketplace/types.ts`). Its actions start with `requireFeature`. Example: `src/marketplace/example/`
+  (shown when `MARKETPLACE_EXAMPLE=true`). A rule refuses an operation with a `RefusalError` (`src/lib/refusal.ts`), so
+  that its message reaches the user in production.
 - Client: React Query (`src/hooks/queries.ts`, `src/hooks/use-database.ts`) with optimistic updates.
 - A database row = a `page` with `parentKind = "database"`; values in `page.properties[propertyId]`.
 

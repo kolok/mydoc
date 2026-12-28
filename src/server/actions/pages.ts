@@ -12,7 +12,9 @@ import {
   workspaceMember,
   type Page,
 } from "@/lib/db/schema";
+import type { Filter } from "@/lib/database-engine";
 import { positionAfter, positionBetween } from "@/lib/ordering";
+import { reportRefusal } from "@/lib/refusal";
 import { features } from "@/marketplace/registry.server";
 import { ForbiddenError, requirePage, requireUser, requireWorkspace } from "../dal";
 import { checkArchive, checkMove, valuesForCopy, valuesForNew } from "../features";
@@ -202,26 +204,31 @@ export async function movePage(
   } else {
     position = positionAfter(siblings.at(-1)?.position);
   }
-  await db.transaction(async (tx) => {
-    if (p.parentKind === "database" && p.parentId && p.parentId !== target.parentId) await checkMove(tx, p.parentId, p);
-    await tx
-      .update(page)
-      .set({ parentId: target.parentId, parentKind, position, updatedAt: new Date() })
-      .where(eq(page.id, pageId));
-  });
+  return reportRefusal(() =>
+    db.transaction(async (tx) => {
+      if (p.parentKind === "database" && p.parentId && p.parentId !== target.parentId)
+        await checkMove(tx, p.parentId, p);
+      await tx
+        .update(page)
+        .set({ parentId: target.parentId, parentKind, position, updatedAt: new Date() })
+        .where(eq(page.id, pageId));
+    }),
+  );
 }
 
 export async function archivePage(pageId: string) {
   await requirePage(pageId, "edit");
   const ids = await subtreeIds(pageId);
   const now = new Date();
-  await db.transaction(async (tx) => {
-    await checkArchive(tx, [pageId]);
-    await tx
-      .update(page)
-      .set({ archivedAt: now })
-      .where(and(inArray(page.id, ids), isNull(page.archivedAt)));
-  });
+  return reportRefusal(() =>
+    db.transaction(async (tx) => {
+      await checkArchive(tx, [pageId]);
+      await tx
+        .update(page)
+        .set({ archivedAt: now })
+        .where(and(inArray(page.id, ids), isNull(page.archivedAt)));
+    }),
+  );
 }
 
 export async function restorePage(pageId: string) {
@@ -336,6 +343,10 @@ export async function duplicatePage(pageId: string) {
     }
     const remap = <T>(rec: Record<string, T>) =>
       Object.fromEntries(Object.entries(rec).map(([k, v]) => [idMap.get(k) ?? k, v]));
+    // `$name` values are provided by the feature: they mean nothing in an ordinary database.
+    const managed = new Set(props.filter((p) => p.config.systemKey).map((p) => p.id));
+    const isDynamic = (f: Filter) =>
+      managed.has(f.propertyId) && typeof f.value === "string" && f.value.startsWith("$");
     const views = await db.select().from(databaseView).where(eq(databaseView.databaseId, pageId));
     for (const v of views) {
       const c = v.config;
@@ -346,7 +357,9 @@ export async function duplicatePage(pageId: string) {
         position: v.position,
         config: {
           ...c,
-          filters: c.filters?.map((f) => ({ ...f, propertyId: idMap.get(f.propertyId) ?? f.propertyId })),
+          filters: c.filters
+            ?.filter((f) => !isDynamic(f))
+            .map((f) => ({ ...f, propertyId: idMap.get(f.propertyId) ?? f.propertyId })),
           sorts: c.sorts?.map((s) => ({ ...s, propertyId: idMap.get(s.propertyId) ?? s.propertyId })),
           groupBy: c.groupBy ? (idMap.get(c.groupBy) ?? null) : null,
           hiddenProperties: c.hiddenProperties?.map((id) => idMap.get(id) ?? id),

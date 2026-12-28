@@ -25,6 +25,7 @@ import {
   updateView,
   type DatabaseData,
 } from "@/server/actions/databases";
+import { orRefused } from "@/lib/refusal";
 import { qk } from "./queries";
 
 export type { DatabaseData };
@@ -103,7 +104,7 @@ export function useDatabaseMutations(databaseId: string) {
   });
 
   const deleteRows = useMutation({
-    mutationFn: archiveRows,
+    mutationFn: (ids: string[]) => orRefused(archiveRows(ids)),
     onMutate: (ids) => set((d) => ({ ...d, rows: d.rows.filter((r) => !ids.includes(r.id)) })),
     onSuccess: (_r, ids) => toast(`${ids.length > 1 ? `${ids.length} rows moved` : "Row moved"} to trash`),
     onSettled: () => qc.invalidateQueries({ queryKey: ["trash"] }),

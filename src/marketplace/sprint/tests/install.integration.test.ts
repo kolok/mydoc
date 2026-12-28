@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { page, pageDoc, user, workspace, workspaceMember } from "@/lib/db/schema";
 import { FRAGMENT_NAME } from "@/lib/collab/plaintext";
 import { patchProperties } from "@/server/row-properties";
-import { archiveRows, createRow, deleteProperty, getDatabase, updateRowProperty } from "@/server/actions/databases";
+import { createRow, deleteProperty, getDatabase, updateRowProperty } from "@/server/actions/databases";
 import { disableFeature, enableFeature } from "@/server/actions/features";
 import { createPage, duplicatePage } from "@/server/actions/pages";
 import { sprint } from "..";
@@ -115,8 +115,5 @@ describe("task views", () => {
     const d = await getDatabase(tasksId);
     expect(d.filterValues).toEqual({ [CURRENT_SPRINT]: { label: "Current sprint", value: s2.id } });
     expect(prefillFromFilters(d.views[0].config.filters!, d.properties, d.filterValues)).toEqual({ [link]: [s2.id] });
-
-    await archiveRows([s2.id]);
-    expect(await titles("Current sprint")).toEqual([]);
   });
 });

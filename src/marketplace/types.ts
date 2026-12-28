@@ -35,9 +35,9 @@ export interface Feature {
   install(tx: Tx, ctx: { workspaceId: string; userId: string }): Promise<string>;
   /** `systemKey`s of the properties that only the feature's own actions may write. */
   readOnlyKeys?: string[];
-  /** Throws to refuse that rows go to the trash (or are deleted). */
+  /** Throws a `RefusalError` to refuse that rows go to the trash (or are deleted). */
   beforeArchive?(tx: Tx, database: ManagedDatabase, rows: ManagedRow[]): Promise<void>;
-  /** Throws to refuse that a row leaves its database. */
+  /** Throws a `RefusalError` to refuse that a row leaves its database. */
   beforeMove?(tx: Tx, database: ManagedDatabase, row: ManagedRow): Promise<void>;
   /** Values, by property id, set on every new row. */
   onCreate?(database: ManagedDatabase): Record<string, PropertyValue>;

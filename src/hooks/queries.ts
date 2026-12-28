@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { orRefused } from "@/lib/refusal";
 import {
   archivePage,
   createPage,
@@ -104,7 +105,8 @@ export function usePageMutations(workspaceId: string) {
   });
 
   const move = useMutation({
-    mutationFn: ({ id, target }: { id: string; target: Parameters<typeof movePage>[1] }) => movePage(id, target),
+    mutationFn: ({ id, target }: { id: string; target: Parameters<typeof movePage>[1] }) =>
+      orRefused(movePage(id, target)),
     onSettled: (_r, _e, { id }) => {
       invalidate();
       qc.invalidateQueries({ queryKey: qk.page(id) });
@@ -113,7 +115,7 @@ export function usePageMutations(workspaceId: string) {
   });
 
   const archive = useMutation({
-    mutationFn: archivePage,
+    mutationFn: (id: string) => orRefused(archivePage(id)),
     onMutate: (id) => {
       qc.setQueryData<SidebarData>(qk.sidebar(workspaceId), (d) =>
         d ? { ...d, pages: d.pages.filter((p) => p.id !== id) } : d,
