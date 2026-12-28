@@ -73,6 +73,7 @@ export function PropertyEditor({
 }) {
   const { workspaceId } = useShell();
   const { data: sidebar } = useSidebar(workspaceId);
+  const managed = Boolean(prop.config.systemKey);
   const [panel, setPanel] = useState<"main" | "type">("main");
   const databases = (sidebar?.pages ?? []).filter((p) => p.kind === "database");
   const edit = (patch: Omit<Parameters<Mutations["editProperty"]["mutate"]>[0], "id">) =>
@@ -111,7 +112,12 @@ export function PropertyEditor({
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         />
       )}
-      {canEdit && prop.type !== "title" && (
+      {canEdit && managed && (
+        <div className="px-2 py-1 text-xs text-muted-foreground" data-testid="property-managed">
+          Managed by a feature: it can be renamed, not deleted.
+        </div>
+      )}
+      {canEdit && prop.type !== "title" && !managed && (
         <MenuButton
           icon={<PropertyIcon type={prop.type} />}
           data-testid="property-type"
@@ -142,7 +148,7 @@ export function PropertyEditor({
           </select>
         </div>
       )}
-      {canEdit && prop.type === "relation" && (
+      {canEdit && prop.type === "relation" && !managed && (
         <div className="flex items-center gap-2 px-2 py-1 text-sm">
           <span className="shrink-0">Linked database</span>
           <select
@@ -162,6 +168,7 @@ export function PropertyEditor({
       {canEdit && OPTION_TYPES.includes(prop.type) && (
         <OptionsEditor
           options={prop.config.options ?? []}
+          canBeDone={prop.type === "status"}
           onChange={(options) => edit({ config: { ...prop.config, options } })}
         />
       )}
@@ -173,9 +180,11 @@ export function PropertyEditor({
 /** Editable, reorderable list of select / multi-select / status options. */
 function OptionsEditor({
   options,
+  canBeDone,
   onChange,
 }: {
   options: SelectOption[];
+  canBeDone: boolean;
   onChange: (options: SelectOption[]) => void;
 }) {
   const [name, setName] = useState("");
@@ -208,6 +217,7 @@ function OptionsEditor({
               <SortableOption
                 key={o.id}
                 option={o}
+                canBeDone={canBeDone}
                 onChange={(n) => onChange(options.map((x) => (x.id === o.id ? n : x)))}
                 onDelete={() => onChange(options.filter((x) => x.id !== o.id))}
               />
@@ -238,10 +248,12 @@ function OptionsEditor({
 
 function SortableOption({
   option,
+  canBeDone,
   onChange,
   onDelete,
 }: {
   option: SelectOption;
+  canBeDone: boolean;
   onChange: (o: SelectOption) => void;
   onDelete: () => void;
 }) {
@@ -265,7 +277,7 @@ function SortableOption({
       </button>
       <OptionPill name={option.name} color={option.color} className="max-w-[170px]" />
       <span className="flex-1" />
-      <OptionEditor option={option} onChange={onChange} onDelete={onDelete} />
+      <OptionEditor option={option} canBeDone={canBeDone} onChange={onChange} onDelete={onDelete} />
     </div>
   );
 }
@@ -366,7 +378,7 @@ export function PropertyMenu({ prop, trigger }: { prop: PropertyDef; trigger: Re
                 Hide in view
               </MenuButton>
             )}
-            {canEdit && prop.type !== "title" && (
+            {canEdit && prop.type !== "title" && !prop.config.systemKey && (
               <>
                 <MenuSeparator />
                 <MenuButton

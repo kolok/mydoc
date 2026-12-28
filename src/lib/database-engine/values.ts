@@ -75,8 +75,10 @@ export function coerceValue(v: PropertyValue, to: PropertyDef): PropertyValue {
       if (isDateValue(v)) return v;
       return typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? { start: v.slice(0, 10) } : null;
     case "person":
-    case "relation":
       return Array.isArray(v) ? v : null;
+    case "relation":
+      if (!Array.isArray(v)) return null;
+      return to.config.relationLimit ? v.slice(0, to.config.relationLimit) : v;
     default:
       return v;
   }

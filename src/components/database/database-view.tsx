@@ -8,7 +8,7 @@ import { useShell } from "@/components/shell/shell-context";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { usePageMutations } from "@/hooks/queries";
 import { useDatabaseMutations, useDatabaseQuery } from "@/hooks/use-database";
-import { visibleProperties, type ViewConfig } from "@/lib/database-engine";
+import { prefillFromFilters, visibleProperties, type ViewConfig } from "@/lib/database-engine";
 import { BoardView } from "./board-view";
 import { CalendarView } from "./calendar-view";
 import { DatabaseContext, type DatabaseCtx } from "./context";
@@ -48,6 +48,16 @@ export function DatabaseView({ databaseId, inline = false }: { databaseId: strin
       visibleProps: visibleProperties(data.properties, view.config),
       titleProp,
       openRow: setPeekId,
+      addRow: (properties, onCreated) =>
+        mutations.addRow.mutate(
+          {
+            properties: {
+              ...prefillFromFilters(view.config.filters ?? [], data.properties, data.filterValues),
+              ...properties,
+            },
+          },
+          { onSuccess: (row) => onCreated?.(row.id) },
+        ),
       updateConfig,
     };
   }, [data, view, databaseId, workspaceId, mutations, updateConfig]);

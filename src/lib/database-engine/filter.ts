@@ -1,5 +1,13 @@
-import type { Filter, FilterOperator, PropertyDef, PropertyType, Row } from "./types";
-import { getRowValue, isDateValue, isEmptyValue, valueToText } from "./values";
+import type {
+  DynamicFilterValues,
+  Filter,
+  FilterOperator,
+  PropertyDef,
+  PropertyType,
+  PropertyValue,
+  Row,
+} from "./types";
+import { coerceValue, getRowValue, isDateValue, isEmptyValue, valueToText } from "./values";
 
 export const OPERATORS_BY_TYPE: Record<PropertyType, FilterOperator[]> = {
   title: ["contains", "not_contains", "equals", "not_equals", "starts_with", "ends_with", "is_empty", "is_not_empty"],
@@ -47,7 +55,16 @@ function dateOf(v: unknown): string | null {
   return null;
 }
 
-export function matchesFilter(row: Row, filter: Filter, prop: PropertyDef): boolean {
+/**
+ * Replaces a `$name` relation value with the row it designates. An unknown or empty
+ * one is kept as is: it matches no row, instead of lifting the restriction.
+ */
+function resolveValue(filter: Filter, prop: PropertyDef, dynamic: DynamicFilterValues): Filter["value"] {
+  if (prop.type !== "relation" || typeof filter.value !== "string") return filter.value;
+  return Object.hasOwn(dynamic, filter.value) ? (dynamic[filter.value].value ?? filter.value) : filter.value;
+}
+
+export function matchesFilter(row: Row, filter: Filter, prop: PropertyDef, dynamic: DynamicFilterValues = {}): boolean {
   const raw = getRowValue(row, prop);
   const op = filter.operator;
   if (op === "is_empty") return isEmptyValue(raw);
@@ -55,7 +72,7 @@ export function matchesFilter(row: Row, filter: Filter, prop: PropertyDef): bool
   if (op === "is_checked") return raw === true;
   if (op === "is_not_checked") return raw !== true;
 
-  const fv = filter.value;
+  const fv = resolveValue(filter, prop, dynamic);
   // A filter without a value does not restrict (e.g. while the user is still typing).
   if (fv === undefined || fv === null || fv === "") return true;
 
@@ -115,13 +132,19 @@ export function matchesFilter(row: Row, filter: Filter, prop: PropertyDef): bool
 }
 
 /** Applies all filters (AND) + optional full-text search. */
-export function filterRows(rows: Row[], filters: Filter[], props: PropertyDef[], search?: string): Row[] {
+export function filterRows(
+  rows: Row[],
+  filters: Filter[],
+  props: PropertyDef[],
+  search?: string,
+  dynamic: DynamicFilterValues = {},
+): Row[] {
   const byId = new Map(props.map((p) => [p.id, p]));
   const q = search?.trim().toLowerCase();
   return rows.filter((row) => {
     for (const f of filters) {
       const prop = byId.get(f.propertyId);
-      if (prop && !matchesFilter(row, f, prop)) return false;
+      if (prop && !matchesFilter(row, f, prop, dynamic)) return false;
     }
     if (q) {
       const haystack = [row.title, ...props.map((p) => valueToText(getRowValue(row, p), p))].join(" ").toLowerCase();
@@ -129,4 +152,24 @@ export function filterRows(rows: Row[], filters: Filter[], props: PropertyDef[],
     }
     return true;
   });
+}
+
+/** Values a new row needs to show up in a view filtered on a select, a status or a relation. */
+export function prefillFromFilters(
+  filters: Filter[],
+  props: PropertyDef[],
+  dynamic: DynamicFilterValues = {},
+): Record<string, PropertyValue> {
+  const out: Record<string, PropertyValue> = {};
+  for (const f of filters) {
+    const prop = props.find((p) => p.id === f.propertyId);
+    const value = prop && resolveValue(f, prop, dynamic);
+    if (!prop || typeof value !== "string" || !value) continue;
+    if ((prop.type === "select" || prop.type === "status") && f.operator === "equals") out[prop.id] = value;
+    if (prop.type === "relation" && f.operator === "contains" && !value.startsWith("$")) {
+      const linked = out[prop.id];
+      out[prop.id] = coerceValue([...new Set([...(Array.isArray(linked) ? linked : []), value])], prop);
+    }
+  }
+  return out;
 }

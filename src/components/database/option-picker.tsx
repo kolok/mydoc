@@ -1,5 +1,5 @@
 "use client";
-import { GripVertical, MoreHorizontal, Trash2, X } from "lucide-react";
+import { CircleCheck, GripVertical, MoreHorizontal, Trash2, X } from "lucide-react";
 import { nanoid } from "nanoid";
 import { useState } from "react";
 import { COLOR_LABELS, OptionPill } from "@/components/common/option-pill";
@@ -94,6 +94,7 @@ export function OptionPicker({
             {canEdit && (
               <OptionEditor
                 option={o}
+                canBeDone={prop.type === "status"}
                 onChange={(n) => onConfigChange(options.map((x) => (x.id === o.id ? n : x)))}
                 onDelete={() => {
                   onConfigChange(options.filter((x) => x.id !== o.id));
@@ -120,10 +121,13 @@ export function OptionPicker({
 
 export function OptionEditor({
   option,
+  canBeDone = false,
   onChange,
   onDelete,
 }: {
   option: SelectOption;
+  /** Shows the « counts as done » setting (status properties). */
+  canBeDone?: boolean;
   onChange: (o: SelectOption) => void;
   onDelete: () => void;
 }) {
@@ -163,6 +167,20 @@ export function OptionEditor({
         >
           <Trash2 className="size-4 text-muted-foreground" /> Delete
         </button>
+        {canBeDone && (
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={Boolean(option.done)}
+            onClick={() => onChange({ ...option, done: !option.done })}
+            data-testid="option-done"
+            className="flex h-7 items-center gap-2 rounded px-2 text-sm ui-hover"
+          >
+            <CircleCheck className="size-4 text-muted-foreground" />
+            <span className="flex-1 text-left">Counts as done</span>
+            {option.done && <span>✓</span>}
+          </button>
+        )}
         <div className="px-2 pt-1 text-xs text-muted-foreground">Colors</div>
         {OPTION_COLORS.map((c: OptionColor) => (
           <button

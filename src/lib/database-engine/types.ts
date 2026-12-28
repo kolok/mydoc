@@ -34,12 +34,18 @@ export interface SelectOption {
   id: string;
   name: string;
   color: OptionColor;
+  /** Status options only: rows with this status count as finished. */
+  done?: boolean;
 }
 
 export interface PropertyConfig {
   options?: SelectOption[];
   numberFormat?: "number" | "percent" | "euro" | "dollar";
   relationDatabaseId?: string;
+  /** Set by the server only: a relation limited to one linked row. */
+  relationLimit?: 1;
+  /** Set by the server only: identifies a property managed by a feature, even once renamed. */
+  systemKey?: string;
 }
 
 export interface DateValue {
@@ -94,6 +100,13 @@ export interface Filter {
   operator: FilterOperator;
   value?: string | number | null;
 }
+
+/** Relation filter value computed by the server, referenced in a filter as `$name`. Null when nothing matches. */
+export interface DynamicFilterValue {
+  label: string;
+  value: string | null;
+}
+export type DynamicFilterValues = Record<string, DynamicFilterValue>;
 
 export interface Sort {
   propertyId: string;

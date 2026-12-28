@@ -186,28 +186,32 @@ function RowPropertyMenu({
                 </MenuButton>
               );
             })}
-            <MenuSeparator />
-            <MenuButton
-              icon={<Copy className="size-4" />}
-              data-testid="duplicate-property"
-              onClick={() => {
-                m.copyProperty.mutate(prop.id);
-                setOpen(false);
-              }}
-            >
-              Duplicate property
-            </MenuButton>
-            <MenuButton
-              danger
-              icon={<Trash2 className="size-4" />}
-              data-testid="delete-property"
-              onClick={() => {
-                setOpen(false);
-                setConfirmDelete(true);
-              }}
-            >
-              Delete property
-            </MenuButton>
+            {!prop.config.systemKey && (
+              <>
+                <MenuSeparator />
+                <MenuButton
+                  icon={<Copy className="size-4" />}
+                  data-testid="duplicate-property"
+                  onClick={() => {
+                    m.copyProperty.mutate(prop.id);
+                    setOpen(false);
+                  }}
+                >
+                  Duplicate property
+                </MenuButton>
+                <MenuButton
+                  danger
+                  icon={<Trash2 className="size-4" />}
+                  data-testid="delete-property"
+                  onClick={() => {
+                    setOpen(false);
+                    setConfirmDelete(true);
+                  }}
+                >
+                  Delete property
+                </MenuButton>
+              </>
+            )}
           </PropertyEditor>
         </PopoverContent>
       </Popover>

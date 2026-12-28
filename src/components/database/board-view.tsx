@@ -94,7 +94,7 @@ export function BoardView({ search }: { search: string }) {
 }
 
 function Column({ group, groupPropId, canEdit }: { group: Group; groupPropId: string; canEdit: boolean }) {
-  const { mutations, data } = useDb();
+  const { addRow, data } = useDb();
   const { setNodeRef, isOver } = useDroppable({ id: `col:${group.key}` });
   const groupProp = data.properties.find((p) => p.id === groupPropId)!;
   return (
@@ -114,9 +114,7 @@ function Column({ group, groupPropId, canEdit }: { group: Group; groupPropId: st
       {canEdit && (
         <button
           type="button"
-          onClick={() =>
-            mutations.addRow.mutate({ properties: { [groupPropId]: valueForGroup(groupProp, group.key) } })
-          }
+          onClick={() => addRow({ [groupPropId]: valueForGroup(groupProp, group.key) })}
           className="flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-faint ui-hover"
           data-testid="board-new"
         >

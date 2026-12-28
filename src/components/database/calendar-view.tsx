@@ -32,7 +32,7 @@ import { useViewRows } from "./table-view";
 const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 export function CalendarView({ search }: { search: string }) {
-  const { view, data, mutations, canEdit } = useDb();
+  const { view, data, mutations, addRow, canEdit } = useDb();
   const rows = useViewRows(search);
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
@@ -118,11 +118,7 @@ export function CalendarView({ search }: { search: string }) {
                 dayKey={key}
                 inMonth={isSameMonth(d, month)}
                 rows={byDay.get(key) ?? []}
-                onAdd={
-                  editableDate
-                    ? () => mutations.addRow.mutate({ properties: { [dateProp.id]: { start: key } } })
-                    : undefined
-                }
+                onAdd={editableDate ? () => addRow({ [dateProp.id]: { start: key } }) : undefined}
               />
             );
           })}

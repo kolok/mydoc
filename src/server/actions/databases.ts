@@ -4,10 +4,14 @@ import { z } from "zod";
 import {
   coerceValue,
   copyPropertyName,
+  defaultStatusOptions,
   insertAfter,
+  mergeConfig,
   OPTION_COLORS,
   PROPERTY_TYPES,
+  sanitizeProperties,
   VIEW_TYPES,
+  type DynamicFilterValues,
   type PropertyConfig,
   type PropertyDef,
   type PropertyValue,
@@ -18,6 +22,7 @@ import { db } from "@/lib/db";
 import { databaseProperty, databaseView, page, user, workspaceMember } from "@/lib/db/schema";
 import { positionAfter, positionBetween } from "@/lib/ordering";
 import { ForbiddenError, requirePage } from "../dal";
+import { patchProperties } from "../row-properties";
 
 async function requireDatabase(databaseId: string, access: "read" | "edit" = "read") {
   const res = await requirePage(databaseId, access);
@@ -90,13 +95,21 @@ export async function getDatabase(databaseId: string) {
       position: r.position,
     })),
     members,
+    /** `$name` relation filter values, provided by the features enabled in the workspace. */
+    filterValues: {} as DynamicFilterValues,
     canEdit: role !== "viewer",
   };
 }
 
 // ---------- Properties ----------
 
-const optionSchema = z.object({ id: z.string().min(1), name: z.string().max(200), color: z.enum(OPTION_COLORS) });
+const optionSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().max(200),
+  color: z.enum(OPTION_COLORS),
+  done: z.boolean().optional(),
+});
+// `relationLimit` and `systemKey` are left out on purpose: only the server sets them (see `mergeConfig`).
 const configSchema: z.ZodType<PropertyConfig> = z.object({
   options: z.array(optionSchema).optional(),
   numberFormat: z.enum(["number", "percent", "euro", "dollar"]).optional(),
@@ -116,11 +129,7 @@ export async function addProperty(databaseId: string, input: { name: string; typ
   const config: PropertyConfig =
     data.type === "status"
       ? {
-          options: [
-            { id: "todo", name: "To do", color: "gray" },
-            { id: "doing", name: "In progress", color: "blue" },
-            { id: "done", name: "Done", color: "green" },
-          ],
+          options: defaultStatusOptions(),
         }
       : ["select", "multi_select"].includes(data.type)
         ? { options: [] }
@@ -148,7 +157,9 @@ export async function updateProperty(
     throw new Error("The title property cannot change type");
   if (data.type === "title" && prop.type !== "title") throw new Error("A database has only one title property");
 
-  let config = data.config ?? prop.config;
+  if (data.type && data.type !== prop.type) assertNotManaged(prop, "change type");
+
+  let config = data.config ? mergeConfig(prop.config, data.config) : prop.config;
   if (data.type && data.type !== prop.type) {
     // Conversion: text → select creates options from existing values.
     const rows = await db
@@ -181,7 +192,7 @@ export async function updateProperty(
         const nv: PropertyValue = data.type === "multi_select" ? ids : (ids[0] ?? null);
         await db
           .update(page)
-          .set({ properties: { ...r.properties, [propertyId]: nv } })
+          .set({ properties: patchProperties({ [propertyId]: nv }) })
           .where(eq(page.id, r.id));
       }
     } else {
@@ -200,7 +211,7 @@ export async function updateProperty(
         const nv = coerceValue(v, target);
         await db
           .update(page)
-          .set({ properties: { ...r.properties, [propertyId]: nv } })
+          .set({ properties: patchProperties({ [propertyId]: nv }) })
           .where(eq(page.id, r.id));
       }
     }
@@ -213,10 +224,17 @@ export async function updateProperty(
   return updated;
 }
 
+/** Properties managed by a feature can be renamed and restyled, but must keep existing with the same type. */
+function assertNotManaged(prop: { name: string; config: PropertyConfig }, action: string) {
+  if (prop.config.systemKey)
+    throw new Error(`The property “${prop.name}” is managed by a feature and cannot ${action}`);
+}
+
 /** Duplicates a property (type, config and every row value), placed right after the original. */
 export async function duplicateProperty(propertyId: string) {
   const prop = await requireProperty(z.uuid().parse(propertyId));
   if (prop.type === "title") throw new Error("The title property cannot be duplicated");
+  assertNotManaged(prop, "be duplicated");
   const siblings = await db
     .select({ id: databaseProperty.id, name: databaseProperty.name, position: databaseProperty.position })
     .from(databaseProperty)
@@ -242,7 +260,7 @@ export async function duplicateProperty(propertyId: string) {
       if (!(prop.id in r.properties)) continue;
       await tx
         .update(page)
-        .set({ properties: { ...r.properties, [copy.id]: r.properties[prop.id] } })
+        .set({ properties: patchProperties({ [copy.id]: r.properties[prop.id] }) })
         .where(eq(page.id, r.id));
     }
     // Keep the copy next to the original in views with an explicit order / hidden list.
@@ -289,6 +307,7 @@ export async function moveProperty(propertyId: string, target: { beforeId?: stri
 export async function deleteProperty(propertyId: string) {
   const prop = await requireProperty(propertyId);
   if (prop.type === "title") throw new Error("The title property cannot be deleted");
+  assertNotManaged(prop, "be deleted");
   await db.delete(databaseProperty).where(eq(databaseProperty.id, propertyId));
 }
 
@@ -338,11 +357,7 @@ export async function addView(databaseId: string, input: { name: string; type: (
           type: "status",
           position: statusPos,
           config: {
-            options: [
-              { id: "todo", name: "To do", color: "gray" },
-              { id: "doing", name: "In progress", color: "blue" },
-              { id: "done", name: "Done", color: "green" },
-            ],
+            options: defaultStatusOptions(),
           },
         })
         .returning();
@@ -413,6 +428,15 @@ export async function deleteView(viewId: string) {
 
 // ---------- Lignes ----------
 
+const valueSchema: z.ZodType<PropertyValue> = z.union([
+  z.string(),
+  z.number(),
+  z.boolean(),
+  z.array(z.string()),
+  z.object({ start: z.string(), end: z.string().nullish() }),
+  z.null(),
+]);
+
 export async function createRow(
   databaseId: string,
   input: {
@@ -422,7 +446,9 @@ export async function createRow(
     beforeId?: string | null;
   } = {},
 ) {
+  const properties = z.record(z.string(), valueSchema).parse(input.properties ?? {});
   const { user, page: dbPage } = await requireDatabase(databaseId, "edit");
+  const props = await db.select().from(databaseProperty).where(eq(databaseProperty.databaseId, databaseId));
   const siblings = await db
     .select({ id: page.id, position: page.position })
     .from(page)
@@ -444,7 +470,7 @@ export async function createRow(
       parentKind: "database",
       kind: "page",
       title: input.title ?? "",
-      properties: input.properties ?? {},
+      properties: sanitizeProperties(properties, props),
       position,
       createdBy: user.id,
       lastEditedBy: user.id,
@@ -472,7 +498,7 @@ export async function updateRowProperty(rowId: string, propertyId: string, value
   const v = coerceValue(value, def);
   await db
     .update(page)
-    .set({ properties: { ...row.properties, [propertyId]: v }, lastEditedBy: user.id, updatedAt: new Date() })
+    .set({ properties: patchProperties({ [propertyId]: v }), lastEditedBy: user.id, updatedAt: new Date() })
     .where(eq(page.id, rowId));
 }
 

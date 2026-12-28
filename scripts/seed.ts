@@ -74,7 +74,7 @@ export async function seed() {
           options: [
             { id: "todo", name: "To do", color: "gray" },
             { id: "doing", name: "In progress", color: "blue" },
-            { id: "done", name: "Done", color: "green" },
+            { id: "done", name: "Done", color: "green", done: true },
           ],
         },
       },
