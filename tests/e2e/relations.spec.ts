@@ -43,23 +43,33 @@ async function createLinkedDatabases(suffix: string) {
   await sql.end();
 }
 
+/** Waits for the closing animation, during which the picker is still in the page. */
+async function closePicker(page: Page) {
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("relation-picker")).toHaveCount(0);
+}
+
+/** Distinct titles on each attempt, so that a retry does not open the databases of the previous one. */
+const attempt = (name: string) => `${name}${test.info().repeatEachIndex}${test.info().retry}`;
+
 const row = (page: Page, title: string) => page.getByTestId("table-row").filter({ hasText: title });
 
 test("relation limited to one row: filter by a linked page and create a matching row", async ({ page }) => {
-  await createLinkedDatabases("A");
+  const suffix = attempt("A");
+  await createLinkedDatabases(suffix);
   await page.goto("/");
-  await openPage(page, "Items A");
+  await openPage(page, `Items ${suffix}`);
 
   // Picking another page replaces the first one.
   await row(page, "First item").getByTestId("cell-relation").click();
   await page.getByTestId("relation-picker").getByRole("button", { name: "Group two" }).click();
-  await page.keyboard.press("Escape");
+  await closePicker(page);
   await expect(row(page, "First item").getByTestId("cell-relation")).toHaveText("Group two");
 
   await page.getByTestId("add-filter").click();
-  await page.getByRole("dialog").getByRole("button", { name: "Group" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Group", exact: true }).click();
   await page.getByTestId("relation-picker").getByRole("button", { name: "Group two" }).click();
-  await page.keyboard.press("Escape");
+  await closePicker(page);
   await expect(page.getByTestId("filter-chip")).toContainText("Group: Group two");
   await expect(page.getByTestId("table-row")).toHaveCount(1);
 
@@ -73,9 +83,10 @@ test("relation limited to one row: filter by a linked page and create a matching
 });
 
 test("managed status property: « counts as done » is saved, retype and delete are not offered", async ({ page }) => {
-  await createLinkedDatabases("B");
+  const suffix = attempt("B");
+  await createLinkedDatabases(suffix);
   await page.goto("/");
-  await openPage(page, "Items B");
+  await openPage(page, `Items ${suffix}`);
   const header = page.getByTestId("column-header").filter({ hasText: "Status" });
   const openOption = async () => {
     await header.click();
