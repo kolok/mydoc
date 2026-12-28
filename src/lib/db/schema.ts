@@ -19,6 +19,8 @@ export const workspace = pgTable("workspace", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   icon: text("icon"),
+  /** Marketplace features, by key: true when enabled. */
+  features: jsonb("features").$type<Record<string, boolean>>().notNull().default({}),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
