@@ -26,7 +26,7 @@ export type SidebarPage = Pick<Page, "id" | "parentId" | "parentKind" | "kind" |
 /** Sidebar data: user workspaces, page tree, favorites. */
 export async function getSidebar(workspaceId: string) {
   const { user, role } = await requireWorkspace(workspaceId);
-  const [workspaces, pages, favs] = await Promise.all([
+  const [workspaces, pages, favs, [ws]] = await Promise.all([
     db
       .select({ id: workspace.id, name: workspace.name, icon: workspace.icon, role: workspaceMember.role })
       .from(workspaceMember)
@@ -52,6 +52,7 @@ export async function getSidebar(workspaceId: string) {
       .innerJoin(page, eq(page.id, favorite.pageId))
       .where(and(eq(favorite.userId, user.id), eq(page.workspaceId, workspaceId), isNull(page.archivedAt)))
       .orderBy(asc(favorite.position)),
+    db.select({ features: workspace.features }).from(workspace).where(eq(workspace.id, workspaceId)),
   ]);
   return {
     user: { id: user.id, name: user.name, email: user.email, image: user.image ?? null },
@@ -60,6 +61,8 @@ export async function getSidebar(workspaceId: string) {
     pages: pages as SidebarPage[],
     favorites: favs.map((f) => f.pageId),
     hasMarketplace: features.length > 0,
+    /** Keys of the marketplace features enabled in the workspace. */
+    enabledFeatures: features.map((f) => f.manifest.key).filter((key) => ws?.features[key] === true),
   };
 }
 

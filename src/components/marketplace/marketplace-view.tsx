@@ -1,10 +1,11 @@
 "use client";
-import { Check, ChevronsRight } from "lucide-react";
+import { Check, ChevronsRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useShell } from "@/components/shell/shell-context";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { usePageMutations } from "@/hooks/queries";
 import { useFeatureMutations, useFeatures, type FeatureCard as Feature } from "@/hooks/use-features";
+import { featureUI } from "@/marketplace/registry.client";
 
 export function MarketplaceView({ workspaceId }: { workspaceId: string }) {
   const { sidebarOpen, toggleSidebar } = useShell();
@@ -36,7 +37,13 @@ export function MarketplaceView({ workspaceId }: { workspaceId: string }) {
         )}
         <ul className="mt-8 space-y-3">
           {data?.features.map((f) => (
-            <FeatureCard key={f.key} feature={f} canManage={data.canManage} workspaceId={workspaceId} />
+            <FeatureCard
+              key={f.key}
+              feature={f}
+              canManage={data.canManage}
+              canEdit={data.canEdit}
+              workspaceId={workspaceId}
+            />
           ))}
         </ul>
       </div>
@@ -47,16 +54,19 @@ export function MarketplaceView({ workspaceId }: { workspaceId: string }) {
 function FeatureCard({
   feature,
   canManage,
+  canEdit,
   workspaceId,
 }: {
   feature: Feature;
   canManage: boolean;
+  canEdit: boolean;
   workspaceId: string;
 }) {
-  const { enable, disable } = useFeatureMutations(workspaceId);
+  const { enable, disable, addPage } = useFeatureMutations(workspaceId);
   const { restore } = usePageMutations(workspaceId);
   const { enabled, page } = feature;
-  const pending = enable.isPending || disable.isPending || restore.isPending;
+  const extra = featureUI[feature.key]?.addPage;
+  const pending = enable.isPending || disable.isPending || addPage.isPending || restore.isPending;
 
   return (
     <li className="flex gap-4 rounded-lg border border-border p-4" data-testid={`feature-${feature.key}`}>
@@ -74,6 +84,17 @@ function FeatureCard({
         </div>
         <p className="mt-1 text-sm">{feature.description}</p>
         <p className="mt-1 text-xs text-muted-foreground">Includes: {feature.includes.join(", ")}</p>
+        {canEdit && extra && page && !page.archived && (
+          <Button
+            variant="link"
+            className="mt-2 h-auto p-0"
+            disabled={pending}
+            onClick={() => addPage.mutate(extra.create)}
+            data-testid="feature-add-page"
+          >
+            <Plus className="size-4" /> {extra.label}
+          </Button>
+        )}
         {enabled && page?.archived && <p className="mt-2 text-sm text-muted-foreground">Its page is in the trash.</p>}
       </div>
       <div className="flex shrink-0 items-start gap-2">

@@ -36,5 +36,11 @@ export function useFeatureMutations(workspaceId: string) {
     onSettled,
     onError,
   });
-  return { enable, disable };
+  const addPage = useMutation({
+    mutationFn: (create: (workspaceId: string) => Promise<string>) => create(workspaceId),
+    onSuccess: (pageId) => router.push(`/${workspaceId}/${pageId}`),
+    onSettled,
+    onError,
+  });
+  return { enable, disable, addPage };
 }

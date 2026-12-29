@@ -1,13 +1,14 @@
 "use server";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { page } from "@/lib/db/schema";
+import { databaseProperty, page } from "@/lib/db/schema";
 import { RefusalError, reportRefusal } from "@/lib/refusal";
 import { ForbiddenError, requireFeature, requirePage } from "@/server/dal";
 import { patchProperties } from "@/server/row-properties";
 import { countTasks, findCurrent, findStateProperty, lockSprints, tasksOf } from "./board";
-import { STATE } from "./keys";
+import { createBoard, install } from "./install";
+import { KEYS, STATE } from "./keys";
 
 async function requireSprints(sprintsDatabaseId: string) {
   const { page: sprints } = await requirePage(z.uuid().parse(sprintsDatabaseId), "edit");
@@ -89,4 +90,30 @@ export async function setCurrentSprint(
       return { moved: moved.length };
     }),
   );
+}
+
+/** Creates another page with its own tasks and sprints, independent from the others. Returns the page. */
+export async function addSprintPage(workspaceId: string) {
+  const { user } = await requireFeature(z.uuid().parse(workspaceId), "sprint", "edit");
+  const [{ boards }] = await db
+    .select({ boards: count() })
+    .from(databaseProperty)
+    .innerJoin(page, eq(page.id, databaseProperty.databaseId))
+    .where(
+      and(
+        eq(page.workspaceId, workspaceId),
+        isNull(page.archivedAt),
+        sql`${databaseProperty.config}->>'systemKey' = ${KEYS.sprintState}`,
+      ),
+    );
+  const title = boards ? `Sprints ${boards + 1}` : "Sprints";
+  return db.transaction((tx) => install(tx, { workspaceId, userId: user.id }, title));
+}
+
+/** Creates the two databases inside an existing page. Returns them, for the editor to embed. */
+export async function addSprintDatabases(pageId: string) {
+  const { user, page: parent } = await requirePage(z.uuid().parse(pageId), "edit");
+  await requireFeature(parent.workspaceId, "sprint", "edit");
+  if (parent.kind !== "page" || parent.archivedAt) throw new ForbiddenError("Sprints can only be added to a page");
+  return db.transaction((tx) => createBoard(tx, { workspaceId: parent.workspaceId, userId: user.id }, parent.id));
 }

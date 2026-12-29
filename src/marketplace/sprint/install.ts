@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { defaultStatusOptions, type SelectOption } from "@/lib/database-engine";
 import type { Tx } from "@/lib/db";
 import { databaseProperty, databaseView, page } from "@/lib/db/schema";
-import { positionsAfter } from "@/lib/ordering";
+import { positionAfter, positionsAfter } from "@/lib/ordering";
 import { writeDatabasesPage } from "@/server/page-content";
-import { nextRootPosition } from "@/server/tree";
+import { nextPosition } from "@/server/tree";
 import { CURRENT_SPRINT, KEYS, STATE } from "./keys";
 
 const STATE_OPTIONS: SelectOption[] = [
@@ -14,17 +14,46 @@ const STATE_OPTIONS: SelectOption[] = [
   { id: STATE.closed, name: "Closed", color: "green", done: true },
 ];
 
-/** Creates a page with the two databases, « Tasks » and « Sprints ». Returns the page. */
-export async function install(tx: Tx, { workspaceId, userId }: { workspaceId: string; userId: string }) {
-  const [home, tasks, sprints] = [randomUUID(), randomUUID(), randomUUID()];
+interface Context {
+  workspaceId: string;
+  userId: string;
+}
+
+/** Creates a page with a « Tasks » and a « Sprints » database. Returns the page. */
+export async function install(tx: Tx, ctx: Context, title = "Sprints") {
+  const [home] = await tx
+    .insert(page)
+    .values({
+      workspaceId: ctx.workspaceId,
+      createdBy: ctx.userId,
+      lastEditedBy: ctx.userId,
+      title,
+      icon: "🏃",
+      position: await nextPosition(tx, ctx.workspaceId, null),
+    })
+    .returning({ id: page.id });
+  await writeDatabasesPage(tx, home.id, await createBoard(tx, ctx, home.id));
+  return home.id;
+}
+
+/** Creates the two linked databases inside a page. Returns them in display order. */
+export async function createBoard(tx: Tx, { workspaceId, userId }: Context, parentId: string) {
+  const [tasks, sprints] = [randomUUID(), randomUUID()];
   const [status, sprint, startDate] = [randomUUID(), randomUUID(), randomUUID()];
-  const author = { workspaceId, createdBy: userId, lastEditedBy: userId };
   const [p1, p2, p3, p4] = positionsAfter(null, 4);
 
+  const position = await nextPosition(tx, workspaceId, parentId);
+  const database = {
+    workspaceId,
+    parentId,
+    parentKind: "page",
+    kind: "database",
+    createdBy: userId,
+    lastEditedBy: userId,
+  } as const;
   await tx.insert(page).values([
-    { id: home, ...author, title: "Sprints", icon: "🏃", position: await nextRootPosition(tx, workspaceId) },
-    { id: tasks, ...author, parentId: home, parentKind: "page", kind: "database", title: "Tasks", position: p1 },
-    { id: sprints, ...author, parentId: home, parentKind: "page", kind: "database", title: "Sprints", position: p2 },
+    { ...database, id: tasks, title: "Tasks", position },
+    { ...database, id: sprints, title: "Sprints", position: positionAfter(position) },
   ]);
   await tx.insert(databaseProperty).values([
     { databaseId: tasks, name: "Name", type: "title", config: {}, position: p1 },
@@ -83,6 +112,5 @@ export async function install(tx: Tx, { workspaceId, userId }: { workspaceId: st
       position: p1,
     },
   ]);
-  await writeDatabasesPage(tx, home, [tasks, sprints]);
-  return home;
+  return [tasks, sprints];
 }

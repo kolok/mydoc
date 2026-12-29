@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, type Tx } from "@/lib/db";
 import { workspace } from "@/lib/db/schema";
+import { roleAllows } from "@/lib/permissions";
 import { features } from "@/marketplace/registry.server";
 import { ForbiddenError, requireWorkspace } from "../dal";
 import { findFeature, findInstalled } from "../features";
@@ -12,7 +13,8 @@ export async function listFeatures(workspaceId: string) {
   const { role } = await requireWorkspace(z.uuid().parse(workspaceId));
   const [ws] = await db.select({ features: workspace.features }).from(workspace).where(eq(workspace.id, workspaceId));
   return {
-    canManage: role === "owner",
+    canManage: roleAllows(role, "admin"),
+    canEdit: roleAllows(role, "edit"),
     features: await Promise.all(
       features.map(async ({ manifest }) => {
         const enabled = ws.features[manifest.key] === true;
