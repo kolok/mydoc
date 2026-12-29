@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { waitEditorSynced } from "./helpers";
+import { editorContent, newPage, waitEditorSynced } from "./helpers";
 
 const database = (page: Page, title: string) =>
   page
@@ -80,6 +80,29 @@ test("sprints: enable, plan, change the current sprint and carry unfinished task
   await page.reload();
   await expect(tasks.getByTestId("board-card")).toHaveCount(1);
 
+  // A second board, inside another page: it has its own sprints.
+  const slashOption = page.getByRole("option", { name: /^Sprint board/ });
+  await newPage(page, "Mobile team");
+  await waitEditorSynced(page);
+  await editorContent(page).click();
+  await page.keyboard.type("/sprint");
+  await slashOption.click();
+  await expect(page.getByTestId("inline-database")).toHaveCount(2);
+  await expect(tasks.getByTestId("sprint-banner")).toContainText("No current sprint");
+  await expect(sprints.getByTestId("table-row")).toHaveCount(0);
+  await expect(page.getByTestId("inline-database").first().getByLabel("Database title")).toHaveValue("Tasks");
+  await page.reload();
+  await expect(page.getByTestId("inline-database")).toHaveCount(2);
+
+  // A third one, from the marketplace. The first board did not change.
+  await page.getByTestId("sidebar").getByRole("link", { name: "Marketplace" }).click();
+  await expect(card.getByTestId("feature-add-page")).toBeVisible();
+  await card.getByTestId("feature-add-page").click();
+  await expect(page.getByTestId("page-title")).toHaveValue("Sprints 3");
+  await expect(tasks.getByTestId("sprint-banner")).toContainText("No current sprint");
+  await page.goto(url);
+  await expect(tasks.getByTestId("sprint-banner")).toContainText("Sprint 2");
+
   // Once disabled, the content stays but the banner goes away.
   await page.getByTestId("sidebar").getByRole("link", { name: "Marketplace" }).click();
   await card.getByTestId("feature-disable").click();
@@ -87,4 +110,12 @@ test("sprints: enable, plan, change the current sprint and carry unfinished task
   await page.goto(url);
   await expect(tasks.getByTestId("board-card")).toHaveCount(1);
   await expect(page.getByTestId("sprint-banner")).toHaveCount(0);
+
+  // Nor is the command offered any more.
+  await newPage(page, "Without sprints");
+  await waitEditorSynced(page);
+  await editorContent(page).click();
+  await page.keyboard.type("/");
+  await expect(page.getByRole("option", { name: /^Embedded database/ })).toBeVisible();
+  await expect(slashOption).toHaveCount(0);
 });

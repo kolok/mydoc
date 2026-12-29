@@ -11,9 +11,16 @@ import {
   updateProperty,
   updateRowProperty,
 } from "@/server/actions/databases";
-import { disableFeature, enableFeature } from "@/server/actions/features";
-import { archivePage, deletePagePermanently, duplicatePage, movePage } from "@/server/actions/pages";
-import { previewSprintChange, setCurrentSprint } from "../actions";
+import { disableFeature, enableFeature, listFeatures } from "@/server/actions/features";
+import {
+  archivePage,
+  createPage,
+  deletePagePermanently,
+  duplicatePage,
+  getSidebar,
+  movePage,
+} from "@/server/actions/pages";
+import { addSprintDatabases, addSprintPage, previewSprintChange, setCurrentSprint } from "../actions";
 import { KEYS } from "../keys";
 
 const USER = { id: "u4", name: "Alan", email: "alan@example.com" };
@@ -225,4 +232,68 @@ it("a duplicated database is an ordinary one, without the current sprint filter"
   expect(copy.views.map((v) => v.config.filters?.length ?? 0)).toEqual([0, 1, 0]);
   await change(b, a);
   expect((await getDatabase(copy.database.id)).rows[0].properties).toEqual(copy.rows[0].properties);
+});
+
+describe("several boards", () => {
+  /** Makes the test helpers act on another board. */
+  const use = (board: Awaited<ReturnType<typeof boardOf>>) =>
+    ({ tasksId, sprintsId, statusId, linkId, stateId } = board);
+
+  it("each have their own current sprint and tasks", async () => {
+    const first = { tasksId, sprintsId, statusId, linkId, stateId };
+    await change(a, null);
+    await addTask("first", "todo", a);
+
+    const homeId = await addSprintPage(workspaceId);
+    const second = await boardOf(homeId);
+    use(second);
+    const [c, d] = [await addSprint("C"), await addSprint("D")];
+    expect(await previewSprintChange(sprintsId)).toEqual({ currentId: null, moving: 0, staying: 0 });
+    await change(c, null);
+    await addTask("second", "todo", c);
+    await change(d, c);
+    expect(await tasksIn(d)).toEqual(["second"]);
+
+    use(first);
+    expect(await states()).toEqual({ A: "current", B: "planned" });
+    expect(await tasksIn(a)).toEqual(["first"]);
+    await expect(change(d, a)).rejects.toThrow(/no longer available/);
+    await change(b, a);
+    use(second);
+    expect(await states()).toEqual({ C: "closed", D: "current" });
+  });
+
+  it("are numbered, and the marketplace keeps opening the first one", async () => {
+    const { id: homeId } = (await listFeatures(workspaceId)).features[0].page!;
+    for (const title of ["Sprints 2", "Sprints 3"]) {
+      const id = await addSprintPage(workspaceId);
+      expect((await getSidebar(workspaceId)).pages.find((p) => p.id === id)?.title).toBe(title);
+    }
+    expect((await listFeatures(workspaceId)).features[0].page).toEqual({ id: homeId, archived: false });
+    await archivePage(homeId);
+    expect((await listFeatures(workspaceId)).features[0].page?.archived).toBe(false);
+  });
+
+  it("can be added inside a page, after its other children", async () => {
+    const parent = await createPage({ workspaceId, title: "Team" });
+    await createPage({ workspaceId, parentId: parent.id, title: "Notes" });
+    const created = await addSprintDatabases(parent.id);
+    const children = await db.select().from(page).where(eq(page.parentId, parent.id)).orderBy(page.position);
+    expect(children.map((x) => x.title)).toEqual(["Notes", "Tasks", "Sprints"]);
+    expect(created).toEqual(children.slice(1).map((x) => x.id));
+    await expect(addSprintDatabases(tasksId)).rejects.toThrow(/only be added to a page/);
+  });
+
+  it("need the feature and the right to edit", async () => {
+    const parent = await createPage({ workspaceId, title: "Team" });
+    expect((await getSidebar(workspaceId)).enabledFeatures).toEqual(["sprint"]);
+    await db.update(workspaceMember).set({ role: "viewer" }).where(eq(workspaceMember.workspaceId, workspaceId));
+    await expect(addSprintPage(workspaceId)).rejects.toThrow("Access denied");
+    await expect(addSprintDatabases(parent.id)).rejects.toThrow("Access denied");
+    await db.update(workspaceMember).set({ role: "owner" }).where(eq(workspaceMember.workspaceId, workspaceId));
+    await disableFeature(workspaceId, "sprint");
+    expect((await getSidebar(workspaceId)).enabledFeatures).toEqual([]);
+    await expect(addSprintPage(workspaceId)).rejects.toThrow(/not enabled/);
+    await expect(addSprintDatabases(parent.id)).rejects.toThrow(/not enabled/);
+  });
 });

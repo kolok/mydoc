@@ -32,6 +32,9 @@ pnpm dev                        # http://localhost:3100 — demo@mydoc.local / m
 - Collaboration: Yjs + Hocuspocus, cursors and presence.
 - Databases: 13 property types (select, status, date, person, relation…), filters, sorts, grouping,
   table / Kanban / list / gallery / calendar views, row side peek.
+- Marketplace: workspace owners enable ready-made features.
+  - Sprints: linked Tasks and Sprints databases, one current sprint, unfinished tasks carried over to the next one.
+    Add as many boards as needed, with `/sprint` in a page or from the marketplace.
 
 ## Production
 
@@ -41,5 +44,5 @@ Replace local `/uploads` storage with object storage (S3) in `src/app/api/upload
 
 ## Tests
 
-`pnpm verify` (types, lint, unit) and `pnpm test:e2e` (Playwright: pages, databases, two-browser collaboration,
+`pnpm verify` (types, lint, unit), `pnpm test:integration` (server actions on the test database) and `pnpm test:e2e` (Playwright: pages, databases, two-browser collaboration,
 ProConnect sign-in against a mock OIDC provider). See `CLAUDE.md` for the agent harness.

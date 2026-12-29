@@ -2,7 +2,7 @@ import "server-only";
 import { defaultStatusOptions } from "@/lib/database-engine";
 import { databaseProperty, databaseView, page } from "@/lib/db/schema";
 import { positionAfter, positionsAfter } from "@/lib/ordering";
-import { nextRootPosition } from "@/server/tree";
+import { nextPosition } from "@/server/tree";
 import type { Feature } from "../types";
 
 /** Smallest possible feature: one database with a managed status. Shown when `MARKETPLACE_EXAMPLE=true`. */
@@ -23,7 +23,7 @@ export const example: Feature = {
         kind: "database",
         title: "Example checklist",
         icon: "🧪",
-        position: await nextRootPosition(tx, workspaceId),
+        position: await nextPosition(tx, workspaceId, null),
         createdBy: userId,
         lastEditedBy: userId,
       })

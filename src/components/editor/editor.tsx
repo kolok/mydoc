@@ -17,11 +17,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { FileText, Table2 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo } from "react";
+import { toast } from "sonner";
 import type * as Y from "yjs";
 import { PageIcon, pageTitle } from "@/components/common/page-icon";
 import { membersQuery, qk, useSidebar } from "@/hooks/queries";
 import { colorForUser, useCollabProvider } from "@/lib/collab/client";
 import { FRAGMENT_NAME } from "@/lib/collab/plaintext";
+import { featureUI } from "@/marketplace/registry.client";
 import { createPage } from "@/server/actions/pages";
 import { searchMentions } from "@/lib/mentions";
 import { schema, type MyEditor } from "./blocks";
@@ -146,6 +148,25 @@ function EditorInner({
         qc.invalidateQueries({ queryKey: qk.sidebar(workspaceId) });
       },
     },
+    ...(sidebar?.enabledFeatures ?? [])
+      .flatMap((key) => featureUI[key]?.slashItems ?? [])
+      .map(({ create, ...item }) => ({
+        ...item,
+        group: "Features",
+        onItemClick: async () => {
+          try {
+            const [first, ...others] = (await create(pageId)).map((databaseId) => ({
+              type: "database" as const,
+              props: { databaseId },
+            }));
+            const inserted = insertOrUpdateBlockForSlashMenu(e, first);
+            if (others.length) e.insertBlocks(others, inserted, "after");
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : "An error occurred");
+          }
+          qc.invalidateQueries({ queryKey: qk.sidebar(workspaceId) });
+        },
+      })),
   ];
 
   /** `@` menu: workspace people then pages, each in its own section. */

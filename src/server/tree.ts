@@ -26,12 +26,12 @@ export async function ancestors(pageId: string) {
   return rows.map((r) => ({ id: r.id, title: r.title, icon: r.icon, kind: r.kind as "page" | "database" }));
 }
 
-/** Position of a new page at the end of the workspace root. */
-export async function nextRootPosition(tx: Tx, workspaceId: string) {
+/** Position of a new page after the last child of `parentId` (null: at the root of the workspace). */
+export async function nextPosition(tx: Tx, workspaceId: string, parentId: string | null) {
   const [last] = await tx
     .select({ position: page.position })
     .from(page)
-    .where(and(eq(page.workspaceId, workspaceId), isNull(page.parentId)))
+    .where(and(eq(page.workspaceId, workspaceId), parentId ? eq(page.parentId, parentId) : isNull(page.parentId)))
     .orderBy(desc(page.position))
     .limit(1);
   return positionAfter(last?.position);

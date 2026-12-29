@@ -37,6 +37,7 @@ Demo account: `demo@mydoc.local` / `motdepasse123`
 | `mydoc-auth-proconnect`  | better-auth, ProConnect                |
 | `mydoc-blocknote-collab` | BlockNote, Yjs, Hocuspocus             |
 | `mydoc-databases`        | Drizzle, database-engine, views        |
+| `mydoc-features`         | Marketplace, Sprints                   |
 | `mydoc-ui-shadcn`        | Base UI, shadcn                        |
 | `mydoc-testing`          | verify, Vitest, Playwright             |
 
