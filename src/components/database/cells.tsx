@@ -18,6 +18,7 @@ import {
   type SelectOption,
 } from "@/lib/database-engine";
 import { cn } from "@/lib/utils";
+import { featureUI } from "@/marketplace/registry.client";
 import { OptionPicker } from "./option-picker";
 
 const POPOVER_TYPES = new Set(["select", "multi_select", "status", "date", "person", "relation"]);
@@ -202,6 +203,17 @@ export function PropertyCell({
   const empty = <span className="text-faint">{variant === "panel" ? "Empty" : ""}</span>;
   const display = <CellDisplay prop={prop} row={row} data={data} wrap={variant === "panel"} />;
   const hasValue = v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0);
+
+  // A property reserved to a feature may have its own editor.
+  const key = prop.config.systemKey;
+  const FeatureCell = canEdit && prop.readOnly && data.feature && key ? featureUI[data.feature]?.cells?.[key] : null;
+  if (FeatureCell) {
+    return (
+      <FeatureCell prop={prop} row={row} data={data} className={cn(base, "cursor-pointer")}>
+        {hasValue ? display : empty}
+      </FeatureCell>
+    );
+  }
 
   if (prop.type === "checkbox") {
     return (

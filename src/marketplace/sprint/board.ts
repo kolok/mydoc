@@ -1,5 +1,6 @@
 import "server-only";
-import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { PropertyDef } from "@/lib/database-engine";
 import type { DB, Tx } from "@/lib/db";
 import { databaseProperty, page } from "@/lib/db/schema";
@@ -35,6 +36,31 @@ export async function findCurrent(conn: Conn, sprintsId: string, stateId: string
     .orderBy(page.position, page.id);
 }
 
+/** Ids of the status options that count as done. */
+export function doneOptionIds(statusConfig: PropertyDef["config"] | undefined): string[] {
+  return (statusConfig?.options ?? []).filter((o) => o.done).map((o) => o.id);
+}
+
+/**
+ * Among the given sprints, those that tasks can still be attached to: the ones out of the trash, and the ones
+ * that went there with their whole database, since they come back with it.
+ */
+export async function findUsableSprints(conn: Conn, sprintsId: string, sprintIds: string[]): Promise<Set<string>> {
+  const database = alias(page, "sprints_database");
+  const rows = await conn
+    .select({ id: page.id })
+    .from(page)
+    .innerJoin(database, and(eq(database.id, page.parentId), eq(page.parentKind, "database")))
+    .where(
+      and(
+        eq(database.id, sprintsId),
+        inArray(page.id, sprintIds),
+        or(isNull(page.archivedAt), eq(page.archivedAt, database.archivedAt)),
+      ),
+    );
+  return new Set(rows.map((r) => r.id));
+}
+
 export interface TasksOf {
   /** « Sprint » relation property. */
   linkId: string;
@@ -55,9 +81,7 @@ export async function tasksOf(conn: Conn, sprintsId: string, sprintIds: string[]
     .select()
     .from(databaseProperty)
     .where(and(eq(databaseProperty.databaseId, link.databaseId), hasKey(KEYS.taskStatus)));
-  const doneIds = ((status?.config as PropertyDef["config"] | undefined)?.options ?? [])
-    .filter((o) => o.done)
-    .map((o) => o.id);
+  const doneIds = doneOptionIds(status?.config);
 
   const isLinked = sprintIds.map((id) => sql`${page.properties}->${link.id}::text @> ${JSON.stringify([id])}::jsonb`);
   return {

@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { orRefused } from "@/lib/refusal";
-import { previewSprintChange, setCurrentSprint } from "./actions";
+import { previewSprintChange, setCurrentSprint, setSprintState } from "./actions";
 
 /** Recomputed each time the dialog opens. */
 export function useSprintPreview(sprintsDatabaseId: string) {
@@ -14,11 +14,10 @@ export function useSprintPreview(sprintsDatabaseId: string) {
   });
 }
 
-export function useSetCurrentSprint(sprintsDatabaseId: string) {
+function useSprintMutation<V, R>(sprintsDatabaseId: string, mutationFn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { nextId: string; currentId: string | null }) =>
-      orRefused(setCurrentSprint(sprintsDatabaseId, v.nextId, v.currentId)),
+    mutationFn,
     onError: (e) => toast.error(e instanceof Error ? e.message : "An error occurred"),
     // Tasks and sprints both change, and any of them may be open.
     onSettled: () =>
@@ -28,4 +27,18 @@ export function useSetCurrentSprint(sprintsDatabaseId: string) {
         ),
       ),
   });
+}
+
+export function useSetCurrentSprint(sprintsDatabaseId: string) {
+  return useSprintMutation(sprintsDatabaseId, (v: { nextId: string; currentId: string | null }) =>
+    orRefused(setCurrentSprint(sprintsDatabaseId, v.nextId, v.currentId)),
+  );
+}
+
+export function useSetSprintState(sprintsDatabaseId: string) {
+  return useSprintMutation(
+    sprintsDatabaseId,
+    (v: { sprintId: string; state: "planned" | "closed"; expected: string }) =>
+      orRefused(setSprintState(sprintsDatabaseId, v.sprintId, v.state, v.expected)),
+  );
 }

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { databaseProperty, page, user, workspace, workspaceMember, type WorkspaceRole } from "@/lib/db/schema";
 import { example } from "@/marketplace/example";
 import { features } from "@/marketplace/registry.server";
+import { RefusalError } from "@/lib/refusal";
 import { archiveRows, createRow, getDatabase, updateProperty, updateRowProperty } from "@/server/actions/databases";
 import { disableFeature, enableFeature, listFeatures } from "@/server/actions/features";
 import {
@@ -123,7 +124,7 @@ describe("rules of a feature", () => {
   beforeEach(async () => {
     const isLocked = (r: { properties: Record<string, unknown> }) => Object.values(r.properties).includes("doing");
     const refuse = async (locked: boolean) => {
-      if (locked) throw new Error("Row in progress");
+      if (locked) throw new RefusalError("Row in progress");
     };
     features[0] = {
       ...example,
@@ -146,10 +147,11 @@ describe("rules of a feature", () => {
     const locked = await createRow(databaseId, { properties: { [statusId]: "doing" } });
     const free = await createRow(databaseId, { properties: { [statusId]: "todo" } });
     await disableFeature(workspaceId, "example");
-    await expect(archiveRows([free.id, locked.id])).rejects.toThrow("Row in progress");
-    await expect(archivePage(locked.id)).rejects.toThrow("Row in progress");
-    await expect(deletePagePermanently(locked.id)).rejects.toThrow("Row in progress");
-    await expect(movePage(locked.id, { parentId: null })).rejects.toThrow("Row in progress");
+    const refused = { refused: "Row in progress" };
+    expect(await archiveRows([free.id, locked.id])).toEqual(refused);
+    expect(await archivePage(locked.id)).toEqual(refused);
+    expect(await deletePagePermanently(locked.id)).toEqual(refused);
+    expect(await movePage(locked.id, { parentId: null })).toEqual(refused);
     expect(await isArchived(free.id)).toBe(false);
     await archiveRows([free.id]);
     expect(await isArchived(free.id)).toBe(true);
@@ -161,6 +163,24 @@ describe("rules of a feature", () => {
   it("can reset values in the copy of a row", async () => {
     const row = await createRow(databaseId, { properties: { [statusId]: "doing" } });
     expect((await duplicatePage(row.id)).properties).toEqual({ [statusId]: "todo" });
+  });
+
+  it("can repair restored rows, and restores nothing if that fails", async () => {
+    const row = await createRow(databaseId, { properties: { [statusId]: "todo" } });
+    const restored: string[] = [];
+    features[0] = { ...features[0], onRestore: async (_tx, _db, rows) => void restored.push(...rows.map((r) => r.id)) };
+    await archiveRows([row.id]);
+    await restorePage(row.id);
+    expect(restored).toEqual([row.id]);
+
+    await archiveRows([row.id]);
+    features[0] = { ...features[0], onRestore: () => Promise.reject(new Error("boom")) };
+    await expect(restorePage(row.id)).rejects.toThrow("boom");
+    expect(await isArchived(row.id)).toBe(true);
+    // Out of its database, still in the trash, the row becomes an ordinary page: no rule applies.
+    await archivePage(databaseId);
+    await restorePage(row.id);
+    expect(await isArchived(row.id)).toBe(false);
   });
 
   it("can provide relation filter values, for its own databases only", async () => {

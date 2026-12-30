@@ -15,9 +15,9 @@ import {
 import type { Filter } from "@/lib/database-engine";
 import { positionAfter, positionBetween } from "@/lib/ordering";
 import { reportRefusal } from "@/lib/refusal";
-import { features } from "@/marketplace/registry.server";
 import { ForbiddenError, requirePage, requireUser, requireWorkspace } from "../dal";
-import { checkArchive, checkMove, valuesForCopy, valuesForNew } from "../features";
+import { afterRestore, checkArchive, checkMove, features, valuesForCopy, valuesForNew } from "../features";
+import { patchProperties } from "../row-properties";
 import { ancestors, subtreeIds } from "../tree";
 import { createDatabaseSchema } from "../database-schema";
 
@@ -121,13 +121,7 @@ export async function createPage(input: z.input<typeof createSchema>) {
   if (idx >= 0) position = positionBetween(siblings[idx].position, siblings[idx + 1]?.position ?? null);
   else position = positionAfter(siblings.at(-1)?.position);
 
-  const properties =
-    parentKind === "database"
-      ? valuesForNew(
-          data.parentId!,
-          await db.select().from(databaseProperty).where(eq(databaseProperty.databaseId, data.parentId!)),
-        )
-      : {};
+  const properties = parentKind === "database" ? await valuesForNewRow(data.parentId!) : {};
   const [created] = await db
     .insert(page)
     .values({
@@ -145,6 +139,12 @@ export async function createPage(input: z.input<typeof createSchema>) {
     .returning();
   if (data.kind === "database") await createDatabaseSchema(created.id);
   return created;
+}
+
+/** Values that a page receives when it becomes a row of the database. */
+async function valuesForNewRow(databaseId: string) {
+  const props = await db.select().from(databaseProperty).where(eq(databaseProperty.databaseId, databaseId));
+  return valuesForNew(databaseId, props);
 }
 
 const updateSchema = z.object({
@@ -207,13 +207,21 @@ export async function movePage(
   } else {
     position = positionAfter(siblings.at(-1)?.position);
   }
+  const entersDatabase = parentKind === "database" && target.parentId !== p.parentId;
+  const values = entersDatabase ? await valuesForNewRow(target.parentId!) : {};
   return reportRefusal(() =>
     db.transaction(async (tx) => {
       if (p.parentKind === "database" && p.parentId && p.parentId !== target.parentId)
         await checkMove(tx, p.parentId, p);
       await tx
         .update(page)
-        .set({ parentId: target.parentId, parentKind, position, updatedAt: new Date() })
+        .set({
+          parentId: target.parentId,
+          parentKind,
+          position,
+          ...(entersDatabase && { properties: patchProperties(values) }),
+          updatedAt: new Date(),
+        })
         .where(eq(page.id, pageId));
     }),
   );
@@ -237,27 +245,36 @@ export async function archivePage(pageId: string) {
 export async function restorePage(pageId: string) {
   const { page: p } = await requirePage(pageId, "edit");
   const ids = await subtreeIds(pageId);
-  // Restores the page and descendants archived at the same time.
-  await db
-    .update(page)
-    .set({ archivedAt: null })
-    .where(and(inArray(page.id, ids), p.archivedAt ? eq(page.archivedAt, p.archivedAt) : sql`true`));
-  // If the parent is still in trash, move the page to the root.
-  if (p.parentId) {
-    const [parent] = await db.select({ archivedAt: page.archivedAt }).from(page).where(eq(page.id, p.parentId));
-    if (!parent || parent.archivedAt) {
-      await db.update(page).set({ parentId: null, parentKind: "workspace" }).where(eq(page.id, pageId));
+  await db.transaction(async (tx) => {
+    // Restores the page and descendants archived at the same time.
+    const restored = await tx
+      .update(page)
+      .set({ archivedAt: null })
+      .where(and(inArray(page.id, ids), p.archivedAt ? eq(page.archivedAt, p.archivedAt) : sql`true`))
+      .returning({ id: page.id });
+    // If the parent is still in trash, move the page to the root.
+    if (p.parentId) {
+      const [parent] = await tx.select({ archivedAt: page.archivedAt }).from(page).where(eq(page.id, p.parentId));
+      if (!parent || parent.archivedAt) {
+        await tx.update(page).set({ parentId: null, parentKind: "workspace" }).where(eq(page.id, pageId));
+      }
     }
-  }
+    await afterRestore(
+      tx,
+      restored.map((r) => r.id),
+    );
+  });
 }
 
 export async function deletePagePermanently(pageId: string) {
   const { page: p } = await requirePage(pageId, "edit");
   const ids = await subtreeIds(pageId);
-  await db.transaction(async (tx) => {
-    if (!p.archivedAt) await checkArchive(tx, [pageId]);
-    await tx.delete(page).where(inArray(page.id, ids));
-  });
+  return reportRefusal(() =>
+    db.transaction(async (tx) => {
+      if (!p.archivedAt) await checkArchive(tx, [pageId]);
+      await tx.delete(page).where(inArray(page.id, ids));
+    }),
+  );
 }
 
 export async function getTrash(workspaceId: string) {

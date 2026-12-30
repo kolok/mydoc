@@ -6,6 +6,8 @@ import { databaseProperty, page, workspace } from "@/lib/db/schema";
 import { features } from "@/marketplace/registry.server";
 import type { Feature, ManagedDatabase, ManagedRow } from "@/marketplace/types";
 
+export { features };
+
 export function findFeature(key: string): Feature | undefined {
   return features.find((f) => f.manifest.key === key);
 }
@@ -59,17 +61,31 @@ export function isReadOnly(prop: { config: PropertyDef["config"] }): boolean {
   return Boolean(key && features.some((f) => f.readOnlyKeys?.includes(key)));
 }
 
-/** To call in the transaction that archives or deletes database rows. */
-export async function checkArchive(tx: Tx, rowIds: string[]) {
+/** Calls `apply` for each managed database that holds some of the given pages. */
+async function forEachManaged(
+  tx: Tx,
+  pageIds: string[],
+  apply: (feature: Feature, database: ManagedDatabase, rows: ManagedRow[]) => Promise<void> | undefined,
+) {
   const rows = await tx
     .select({ id: page.id, properties: page.properties, databaseId: page.parentId })
     .from(page)
-    .where(and(inArray(page.id, rowIds), eq(page.parentKind, "database")));
+    .where(and(inArray(page.id, pageIds), eq(page.parentKind, "database")));
   const byDatabase = Map.groupBy(rows, (r) => r.databaseId!);
   for (const [databaseId, group] of byDatabase) {
     const m = await loadManager(tx, databaseId);
-    await m?.feature.beforeArchive?.(tx, m.database, group.map(toManagedRow));
+    if (m) await apply(m.feature, m.database, group.map(toManagedRow));
   }
+}
+
+/** To call in the transaction that archives or deletes database rows. */
+export async function checkArchive(tx: Tx, rowIds: string[]) {
+  await forEachManaged(tx, rowIds, (feature, database, rows) => feature.beforeArchive?.(tx, database, rows));
+}
+
+/** To call in the transaction that restores pages, once they are out of the trash. */
+export async function afterRestore(tx: Tx, pageIds: string[]) {
+  await forEachManaged(tx, pageIds, (feature, database, rows) => feature.onRestore?.(tx, database, rows));
 }
 
 /** To call in the transaction that moves a row out of its database. */

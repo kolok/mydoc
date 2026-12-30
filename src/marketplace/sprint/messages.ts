@@ -15,7 +15,7 @@ export function describeChange(
   return parts.filter(Boolean).join(" ");
 }
 
-/** Reason why a sprint cannot leave its database, if any. */
+/** Reason why a sprint cannot leave its database, or be closed, if any. */
 export function whyKeep(title: string, isCurrent: boolean, unfinished: number): string | null {
   const name = `“${title || "Untitled"}”`;
   if (isCurrent) return `${name} is the current sprint. Choose another one first.`;

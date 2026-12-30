@@ -22,6 +22,8 @@ import { useSetCurrentSprint, useSprintPreview } from "../use-sprint";
 interface Props {
   sprints: DatabaseData;
   state: PropertyDef;
+  /** Sprint selected when the dialog opens. By default, the first one that is not closed. */
+  initialId?: string;
   onClose: () => void;
 }
 
@@ -35,17 +37,16 @@ export function ChangeSprintDialog({ open, ...props }: Props & { open: boolean }
   );
 }
 
-function Content({ sprints, state, onClose }: Props) {
+function Content({ sprints, state, initialId, onClose }: Props) {
   const { data: preview, error } = useSprintPreview(sprints.database.id);
   const change = useSetCurrentSprint(sprints.database.id);
   const stateOf = (r: DatabaseData["rows"][number]) => String(r.properties[state.id] ?? STATE.planned);
-  const current = sprints.rows.find((r) => r.id === preview?.currentId);
   const others = sprints.rows.filter((r) => stateOf(r) !== STATE.current && r.id !== preview?.currentId);
   const candidates = [
     ...others.filter((r) => stateOf(r) !== STATE.closed),
     ...others.filter((r) => stateOf(r) === STATE.closed),
   ];
-  const [chosenId, setChosenId] = useState<string>();
+  const [chosenId, setChosenId] = useState(initialId);
   const next = candidates.find((r) => r.id === chosenId) ?? candidates.find((r) => stateOf(r) !== STATE.closed);
 
   return (
@@ -85,7 +86,12 @@ function Content({ sprints, state, onClose }: Props) {
           {error
             ? "Could not check the tasks of the current sprint."
             : preview
-              ? describeChange(preview, current && pageTitle(current.title), pageTitle(next.title))
+              ? describeChange(
+                  preview,
+                  // From the preview: the list may not have the sprint that someone else just started.
+                  preview.currentTitle === null ? undefined : pageTitle(preview.currentTitle),
+                  pageTitle(next.title),
+                )
               : "Checking tasks…"}
         </p>
       )}

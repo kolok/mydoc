@@ -4,8 +4,9 @@ import type { DynamicFilterValues } from "@/lib/database-engine";
 import type { Tx } from "@/lib/db";
 import { page } from "@/lib/db/schema";
 import { RefusalError } from "@/lib/refusal";
+import { patchProperties } from "@/server/row-properties";
 import type { Feature, ManagedDatabase, ManagedRow } from "../types";
-import { countTasks, findCurrent, findStateProperty, lockSprints } from "./board";
+import { countTasks, doneOptionIds, findCurrent, findStateProperty, findUsableSprints, lockSprints } from "./board";
 import { install } from "./install";
 import { CURRENT_SPRINT, KEYS, STATE } from "./keys";
 import { whyKeep } from "./messages";
@@ -38,6 +39,37 @@ async function checkLeaving(tx: Tx, database: ManagedDatabase, rows: ManagedRow[
   }
 }
 
+/**
+ * Puts restored unfinished tasks back in the backlog when their sprint has gone meanwhile: they would otherwise be
+ * in no visible sprint, nor in the backlog.
+ */
+async function backToBacklog(tx: Tx, database: ManagedDatabase, rows: ManagedRow[]) {
+  const link = database.properties[KEYS.taskSprint];
+  const sprintsId = link?.config.relationDatabaseId;
+  if (!sprintsId) return;
+  const status = database.properties[KEYS.taskStatus];
+  const doneIds = doneOptionIds(status?.config);
+  const sprintsOf = (task: ManagedRow) => (task.properties[link.id] as string[] | null | undefined) ?? [];
+  const unfinished = rows.filter(
+    (task) => sprintsOf(task).length > 0 && !(status && doneIds.includes(task.properties[status.id] as string)),
+  );
+  if (!unfinished.length) return;
+  // Waits for a sprint that is being archived: it did not see these tasks.
+  await lockSprints(tx, sprintsId);
+  const usable = await findUsableSprints(tx, sprintsId, [...new Set(unfinished.flatMap(sprintsOf))]);
+  const orphans = unfinished.filter((task) => !sprintsOf(task).some((id) => usable.has(id)));
+  if (!orphans.length) return;
+  await tx
+    .update(page)
+    .set({ properties: patchProperties({ [link.id]: null }) })
+    .where(
+      inArray(
+        page.id,
+        orphans.map((task) => task.id),
+      ),
+    );
+}
+
 export const sprint: Feature = {
   manifest: {
     key: "sprint",
@@ -51,6 +83,7 @@ export const sprint: Feature = {
   onCreate: planned,
   onDuplicate: planned,
   beforeArchive: checkLeaving,
+  onRestore: backToBacklog,
   beforeMove: (tx, database, row) => checkLeaving(tx, database, [row]),
 
   async filterValues(db, database): Promise<DynamicFilterValues> {

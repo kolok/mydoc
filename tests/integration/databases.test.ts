@@ -58,6 +58,15 @@ describe("row values", () => {
     expect(row.properties).toEqual({ [link.id]: ["a"] });
     await expect(createRow(databaseId, { properties: { [link.id]: { evil: 1 } as never } })).rejects.toThrow();
   });
+
+  it("validates an edited value", async () => {
+    const link = await addProp("Link", "relation", { relationLimit: 1 });
+    const row = await createRow(databaseId);
+    await updateRowProperty(row.id, link.id, ["a", "b"]);
+    expect(await propertiesOf(row.id)).toEqual({ [link.id]: ["a"] });
+    await expect(updateRowProperty(row.id, link.id, [{ evil: 1 }] as never)).rejects.toThrow();
+    expect(await propertiesOf(row.id)).toEqual({ [link.id]: ["a"] });
+  });
 });
 
 describe("properties managed by a feature", () => {
