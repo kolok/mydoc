@@ -46,6 +46,8 @@ test("page properties: name on add, rename, change type, number format, duplicat
   await page.getByTestId("row-property-menu").getByTestId("duplicate-property").click();
   const copy = panel.getByTestId("row-property").filter({ hasText: "Estimate (copy)" });
   await expect(copy).toBeVisible();
+  // The closing menu stays on the page during its animation.
+  await expect(menu).toHaveCount(0);
 
   // Delete: cancel first, then confirm.
   await copy.getByTestId("row-property-name").click();

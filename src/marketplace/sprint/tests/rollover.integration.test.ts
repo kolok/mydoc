@@ -19,8 +19,9 @@ import {
   duplicatePage,
   getSidebar,
   movePage,
+  restorePage,
 } from "@/server/actions/pages";
-import { addSprintDatabases, addSprintPage, previewSprintChange, setCurrentSprint } from "../actions";
+import { addSprintDatabases, addSprintPage, previewSprintChange, setCurrentSprint, setSprintState } from "../actions";
 import { KEYS } from "../keys";
 
 const USER = { id: "u4", name: "Alan", email: "alan@example.com" };
@@ -200,6 +201,58 @@ describe("changing the current sprint", () => {
   });
 });
 
+describe("setting the state of a sprint", () => {
+  const set = (id: string, state: "planned" | "closed", expected: string) =>
+    orRefused(setSprintState(sprintsId, id, state, expected));
+
+  it("closes and reopens a sprint, without touching the current one", async () => {
+    await change(a, null);
+    await addTask("done", "done", b);
+    await set(b, "closed", "planned");
+    expect(await states()).toEqual({ A: "current", B: "closed" });
+    await set(b, "planned", "closed");
+    expect(await states()).toEqual({ A: "current", B: "planned" });
+    expect(await tasksIn(b)).toEqual(["done"]);
+  });
+
+  it("can end the current sprint without starting another one", async () => {
+    await change(a, null);
+    await addTask("todo", "todo", a);
+    await set(a, "planned", "current");
+    expect(await states()).toEqual({ A: "planned", B: "planned" });
+    expect(await tasksIn(a)).toEqual(["todo"]);
+    expect(await previewSprintChange(sprintsId)).toMatchObject({ currentId: null });
+  });
+
+  it("refuses to close a sprint with unfinished tasks", async () => {
+    await change(a, null);
+    const task = await addTask("todo", "todo", a);
+    await expect(set(a, "closed", "current")).rejects.toThrow(/“A” still has 1 unfinished task\./);
+    expect(await states()).toEqual({ A: "current", B: "planned" });
+    await updateRowProperty(task, statusId, "done");
+    await set(a, "closed", "current");
+    expect(await states()).toEqual({ A: "closed", B: "planned" });
+  });
+
+  it("refuses an outdated or invalid change", async () => {
+    await change(a, null);
+    await expect(set(a, "planned", "planned")).rejects.toThrow(/just been changed/);
+    await expect(set(b, "current" as "planned", "planned")).rejects.toThrow();
+    await expect(set(await addTask("t", "done", null), "closed", "planned")).rejects.toThrow(/no longer available/);
+    await archiveRows([b]);
+    await expect(set(b, "closed", "planned")).rejects.toThrow(/no longer available/);
+    expect(await states()).toEqual({ A: "current" });
+  });
+
+  it("needs the feature and the right to edit", async () => {
+    await db.update(workspaceMember).set({ role: "viewer" }).where(eq(workspaceMember.workspaceId, workspaceId));
+    await expect(set(a, "closed", "planned")).rejects.toThrow("Access denied");
+    await db.update(workspaceMember).set({ role: "owner" }).where(eq(workspaceMember.workspaceId, workspaceId));
+    await disableFeature(workspaceId, "sprint");
+    await expect(set(a, "closed", "planned")).rejects.toThrow(/not enabled/);
+  });
+});
+
 describe("removing a sprint", () => {
   it("is refused for the current one", async () => {
     await change(a, null);
@@ -244,6 +297,68 @@ describe("removing a sprint", () => {
     expect(await archiveRows([task])).toBeUndefined();
     expect(await archivePage(sprintsId)).toBeUndefined();
     expect(await isArchived(a)).toBe(true);
+  });
+});
+
+describe("restoring a task", () => {
+  const sprintOf = async (id: string) =>
+    (await db.select().from(page).where(eq(page.id, id)))[0].properties[linkId] ?? null;
+
+  it("returns it to the backlog when its sprint is in the trash", async () => {
+    const [open, noStatus] = [await addTask("open", "todo", b), await addTask("no status", null, b)];
+    await archiveRows([open, noStatus]);
+    await archiveRows([b]);
+    await restorePage(open);
+    await restorePage(noStatus);
+    expect([await sprintOf(open), await sprintOf(noStatus)]).toEqual([null, null]);
+    expect((await getDatabase(tasksId)).rows.find((r) => r.id === open)?.properties[statusId]).toBe("todo");
+  });
+
+  it("returns it to the backlog when its sprint is deleted or no longer a sprint", async () => {
+    const [inA, inB] = [await addTask("in A", "todo", a), await addTask("in B", "todo", b)];
+    await archiveRows([inA, inB]);
+    await deletePagePermanently(a);
+    await movePage(b, { parentId: null });
+    await restorePage(inA);
+    await restorePage(inB);
+    expect([await sprintOf(inA), await sprintOf(inB)]).toEqual([null, null]);
+  });
+
+  it("changes nothing when its sprint is available, or when it is done", async () => {
+    const [inA, done] = [await addTask("in A", "todo", a), await addTask("done", "done", b)];
+    await archiveRows([inA, done]);
+    await archiveRows([b]);
+    await restorePage(inA);
+    await restorePage(done);
+    expect([await sprintOf(inA), await sprintOf(done)]).toEqual([[a], [b]]);
+  });
+
+  it("also applies to the tasks restored with their database", async () => {
+    const [inA, inB] = [await addTask("in A", "todo", a), await addTask("in B", "todo", b)];
+    await archivePage(tasksId);
+    await archiveRows([b]);
+    await restorePage(tasksId);
+    expect([await sprintOf(inA), await sprintOf(inB)]).toEqual([[a], null]);
+  });
+
+  it("keeps the sprints that will come back with their database", async () => {
+    const [inA, inB] = [await addTask("in A", "todo", a), await addTask("in B", "todo", b)];
+    await archiveRows([inB]);
+    await archiveRows([b]);
+    await archivePage(sprintsId);
+    await archivePage(tasksId);
+    await restorePage(tasksId);
+    await restorePage(inB);
+    await restorePage(sprintsId);
+    expect([await sprintOf(inA), await sprintOf(inB)]).toEqual([[a], null]);
+  });
+
+  it("never leaves it in a sprint that is archived at the same time", async () => {
+    const task = await addTask("open", "todo", b);
+    await archiveRows([task]);
+    await Promise.all([restorePage(task), archiveRows([b])]);
+    // Whichever comes first wins: the sprint is kept, or the task goes to the backlog.
+    expect(await sprintOf(task)).toEqual((await isArchived(b)) ? null : [b]);
   });
 });
 

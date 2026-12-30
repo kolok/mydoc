@@ -16,7 +16,7 @@ import type { Filter } from "@/lib/database-engine";
 import { positionAfter, positionBetween } from "@/lib/ordering";
 import { reportRefusal } from "@/lib/refusal";
 import { ForbiddenError, requirePage, requireUser, requireWorkspace } from "../dal";
-import { checkArchive, checkMove, features, valuesForCopy, valuesForNew } from "../features";
+import { afterRestore, checkArchive, checkMove, features, valuesForCopy, valuesForNew } from "../features";
 import { patchProperties } from "../row-properties";
 import { ancestors, subtreeIds } from "../tree";
 import { createDatabaseSchema } from "../database-schema";
@@ -245,18 +245,25 @@ export async function archivePage(pageId: string) {
 export async function restorePage(pageId: string) {
   const { page: p } = await requirePage(pageId, "edit");
   const ids = await subtreeIds(pageId);
-  // Restores the page and descendants archived at the same time.
-  await db
-    .update(page)
-    .set({ archivedAt: null })
-    .where(and(inArray(page.id, ids), p.archivedAt ? eq(page.archivedAt, p.archivedAt) : sql`true`));
-  // If the parent is still in trash, move the page to the root.
-  if (p.parentId) {
-    const [parent] = await db.select({ archivedAt: page.archivedAt }).from(page).where(eq(page.id, p.parentId));
-    if (!parent || parent.archivedAt) {
-      await db.update(page).set({ parentId: null, parentKind: "workspace" }).where(eq(page.id, pageId));
+  await db.transaction(async (tx) => {
+    // Restores the page and descendants archived at the same time.
+    const restored = await tx
+      .update(page)
+      .set({ archivedAt: null })
+      .where(and(inArray(page.id, ids), p.archivedAt ? eq(page.archivedAt, p.archivedAt) : sql`true`))
+      .returning({ id: page.id });
+    // If the parent is still in trash, move the page to the root.
+    if (p.parentId) {
+      const [parent] = await tx.select({ archivedAt: page.archivedAt }).from(page).where(eq(page.id, p.parentId));
+      if (!parent || parent.archivedAt) {
+        await tx.update(page).set({ parentId: null, parentKind: "workspace" }).where(eq(page.id, pageId));
+      }
     }
-  }
+    await afterRestore(
+      tx,
+      restored.map((r) => r.id),
+    );
+  });
 }
 
 export async function deletePagePermanently(pageId: string) {

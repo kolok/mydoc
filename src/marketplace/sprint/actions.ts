@@ -9,6 +9,7 @@ import { patchProperties } from "@/server/row-properties";
 import { countTasks, findCurrent, findStateProperty, lockSprints, tasksOf } from "./board";
 import { createBoard, install } from "./install";
 import { KEYS, STATE } from "./keys";
+import { whyKeep } from "./messages";
 
 async function requireSprints(sprintsDatabaseId: string) {
   const { page: sprints } = await requirePage(z.uuid().parse(sprintsDatabaseId), "edit");
@@ -93,6 +94,52 @@ export async function setCurrentSprint(
         .set({ properties: patchProperties({ [stateId]: STATE.current }), ...stamp })
         .where(eq(page.id, nextId));
       return { moved: moved.length };
+    }),
+  );
+}
+
+/**
+ * Plans, closes or reopens a sprint. When it is the current one, there is no current sprint any more.
+ * To make a sprint the current one, use `setCurrentSprint`. A sprint with unfinished tasks cannot be closed.
+ * `expectedState` is the state the user saw: the change is refused if it is another one by now.
+ */
+export async function setSprintState(
+  sprintsDatabaseId: string,
+  sprintId: string,
+  nextState: "planned" | "closed",
+  expectedState: string,
+) {
+  const { user, stateId } = await requireSprints(sprintsDatabaseId);
+  const id = z.uuid().parse(sprintId);
+  const state = z.enum([STATE.planned, STATE.closed]).parse(nextState);
+  const expected = z.enum(STATE).parse(expectedState);
+
+  return reportRefusal(() =>
+    db.transaction(async (tx) => {
+      await lockSprints(tx, sprintsDatabaseId);
+      const [sprint] = await tx
+        .select({ title: page.title, properties: page.properties })
+        .from(page)
+        .where(
+          and(
+            eq(page.id, id),
+            eq(page.parentId, sprintsDatabaseId),
+            eq(page.parentKind, "database"),
+            isNull(page.archivedAt),
+          ),
+        );
+      if (!sprint) throw new RefusalError("This sprint is no longer available.");
+      if ((sprint.properties[stateId] ?? STATE.planned) !== expected)
+        throw new RefusalError("The state of this sprint has just been changed. Check it, then try again.");
+      if (state === STATE.closed) {
+        const { unfinished } = await countTasks(tx, sprintsDatabaseId, [id]);
+        const reason = whyKeep(sprint.title, false, unfinished);
+        if (reason) throw new RefusalError(reason);
+      }
+      await tx
+        .update(page)
+        .set({ properties: patchProperties({ [stateId]: state }), lastEditedBy: user.id, updatedAt: new Date() })
+        .where(eq(page.id, id));
     }),
   );
 }

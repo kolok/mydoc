@@ -165,6 +165,24 @@ describe("rules of a feature", () => {
     expect((await duplicatePage(row.id)).properties).toEqual({ [statusId]: "todo" });
   });
 
+  it("can repair restored rows, and restores nothing if that fails", async () => {
+    const row = await createRow(databaseId, { properties: { [statusId]: "todo" } });
+    const restored: string[] = [];
+    features[0] = { ...features[0], onRestore: async (_tx, _db, rows) => void restored.push(...rows.map((r) => r.id)) };
+    await archiveRows([row.id]);
+    await restorePage(row.id);
+    expect(restored).toEqual([row.id]);
+
+    await archiveRows([row.id]);
+    features[0] = { ...features[0], onRestore: () => Promise.reject(new Error("boom")) };
+    await expect(restorePage(row.id)).rejects.toThrow("boom");
+    expect(await isArchived(row.id)).toBe(true);
+    // Out of its database, still in the trash, the row becomes an ordinary page: no rule applies.
+    await archivePage(databaseId);
+    await restorePage(row.id);
+    expect(await isArchived(row.id)).toBe(false);
+  });
+
   it("can provide relation filter values, for its own databases only", async () => {
     expect((await getDatabase(databaseId)).filterValues).toEqual({ $self: { label: "This list", value: databaseId } });
     const plain = await createPage({ workspaceId, kind: "database" });
