@@ -39,7 +39,6 @@ function Content({ sprints, state, onClose }: Props) {
   const { data: preview, error } = useSprintPreview(sprints.database.id);
   const change = useSetCurrentSprint(sprints.database.id);
   const stateOf = (r: DatabaseData["rows"][number]) => String(r.properties[state.id] ?? STATE.planned);
-  const current = sprints.rows.find((r) => r.id === preview?.currentId);
   const others = sprints.rows.filter((r) => stateOf(r) !== STATE.current && r.id !== preview?.currentId);
   const candidates = [
     ...others.filter((r) => stateOf(r) !== STATE.closed),
@@ -85,7 +84,12 @@ function Content({ sprints, state, onClose }: Props) {
           {error
             ? "Could not check the tasks of the current sprint."
             : preview
-              ? describeChange(preview, current && pageTitle(current.title), pageTitle(next.title))
+              ? describeChange(
+                  preview,
+                  // From the preview: the list may not have the sprint that someone else just started.
+                  preview.currentTitle === null ? undefined : pageTitle(preview.currentTitle),
+                  pageTitle(next.title),
+                )
               : "Checking tasks…"}
         </p>
       )}

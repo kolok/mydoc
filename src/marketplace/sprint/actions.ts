@@ -27,7 +27,12 @@ export async function previewSprintChange(sprintsDatabaseId: string) {
     sprintsDatabaseId,
     current.map((s) => s.id),
   );
-  return { currentId: current[0]?.id ?? null, moving: unfinished, staying: done };
+  return {
+    currentId: current[0]?.id ?? null,
+    currentTitle: current[0]?.title ?? null,
+    moving: unfinished,
+    staying: done,
+  };
 }
 
 /**

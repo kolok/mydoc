@@ -86,7 +86,7 @@ describe("changing the current sprint", () => {
     const backlog = await addTask("backlog", "todo", null);
     await addTask("already in B", "todo", b);
 
-    expect(await previewSprintChange(sprintsId)).toEqual({ currentId: a, moving: 3, staying: 1 });
+    expect(await previewSprintChange(sprintsId)).toEqual({ currentId: a, currentTitle: "A", moving: 3, staying: 1 });
     expect(await change(b, a)).toEqual({ moved: 3 });
     expect(await tasksIn(a)).toEqual(["done", "trashed"]);
     expect(await tasksIn(b)).toEqual(["already in B", "doing", "no status", "todo"]);
@@ -97,7 +97,12 @@ describe("changing the current sprint", () => {
 
   it("moves nothing for the first sprint", async () => {
     await addTask("in B", "todo", b);
-    expect(await previewSprintChange(sprintsId)).toEqual({ currentId: null, moving: 0, staying: 0 });
+    expect(await previewSprintChange(sprintsId)).toEqual({
+      currentId: null,
+      currentTitle: null,
+      moving: 0,
+      staying: 0,
+    });
     expect(await change(a, null)).toEqual({ moved: 0 });
     expect(await tasksIn(b)).toEqual(["in B"]);
     expect(await states()).toEqual({ A: "current", B: "planned" });
@@ -201,7 +206,7 @@ describe("removing a sprint", () => {
     expect(await archiveRows([b, a])).toEqual({ refused: expect.stringMatching(/“A” is the current sprint/) });
     expect(await archivePage(a)).toEqual({ refused: expect.stringMatching(/current sprint/) });
     expect(await movePage(a, { parentId: null })).toEqual({ refused: expect.stringMatching(/current sprint/) });
-    await expect(deletePagePermanently(a)).rejects.toThrow(/current sprint/);
+    expect(await deletePagePermanently(a)).toEqual({ refused: expect.stringMatching(/current sprint/) });
     expect([await isArchived(a), await isArchived(b)]).toEqual([false, false]);
   });
 
@@ -212,6 +217,25 @@ describe("removing a sprint", () => {
     await updateRowProperty(open, linkId, null);
     expect(await archiveRows([b])).toBeUndefined();
     expect(await isArchived(b)).toBe(true);
+  });
+
+  it("also protects the unfinished tasks of a sprint that is moved out or deleted", async () => {
+    await addTask("open", "todo", b);
+    const refused = { refused: expect.stringMatching(/“B” still has 1 unfinished task\./) };
+    expect(await archivePage(b)).toEqual(refused);
+    expect(await movePage(b, { parentId: null })).toEqual(refused);
+    expect(await deletePagePermanently(b)).toEqual(refused);
+    expect((await getDatabase(sprintsId)).rows.map((r) => r.title)).toEqual(["A", "B"]);
+  });
+
+  it("is checked again when the sprint becomes the current one at the same time", async () => {
+    await change(a, null);
+    const [changed, archived] = await Promise.allSettled([change(b, a), archiveRows([b])]);
+    const isRefused = archived.status === "fulfilled" && archived.value !== undefined;
+    // Whichever comes first wins: the current sprint never ends up in the trash.
+    expect(isRefused).toBe(changed.status === "fulfilled");
+    expect(await isArchived(b)).toBe(changed.status === "rejected");
+    expect(await states()).toMatchObject(isRefused ? { A: "closed", B: "current" } : { A: "current" });
   });
 
   it("does not prevent from removing tasks, or the whole page", async () => {
@@ -248,7 +272,7 @@ describe("several boards", () => {
     const second = await boardOf(homeId);
     use(second);
     const [c, d] = [await addSprint("C"), await addSprint("D")];
-    expect(await previewSprintChange(sprintsId)).toEqual({ currentId: null, moving: 0, staying: 0 });
+    expect(await previewSprintChange(sprintsId)).toMatchObject({ currentId: null, moving: 0, staying: 0 });
     await change(c, null);
     await addTask("second", "todo", c);
     await change(d, c);

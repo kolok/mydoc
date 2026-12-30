@@ -492,6 +492,7 @@ export async function createRow(
 }
 
 export async function updateRowProperty(rowId: string, propertyId: string, value: PropertyValue) {
+  const input = valueSchema.parse(value);
   const { user, page: row } = await requireRow(rowId);
   const [prop] = await db
     .select()
@@ -502,13 +503,13 @@ export async function updateRowProperty(rowId: string, propertyId: string, value
   if (prop.type === "title") {
     await db
       .update(page)
-      .set({ title: String(value ?? ""), lastEditedBy: user.id, updatedAt: new Date() })
+      .set({ title: String(input ?? ""), lastEditedBy: user.id, updatedAt: new Date() })
       .where(eq(page.id, rowId));
     return;
   }
   if (prop.type === "created_time" || prop.type === "last_edited_time") return;
   const def: PropertyDef = { id: prop.id, name: prop.name, type: prop.type, config: prop.config };
-  const v = coerceValue(value, def);
+  const v = coerceValue(input, def);
   await db
     .update(page)
     .set({ properties: patchProperties({ [propertyId]: v }), lastEditedBy: user.id, updatedAt: new Date() })

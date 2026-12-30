@@ -180,6 +180,15 @@ describe("relations", () => {
   it("shows nothing when the dynamic value is empty or unknown", () => {
     expect(filterRows(tasks, filter("contains", "$current"), [sprint], "", current(null))).toEqual([]);
     expect(filterRows(tasks, filter("contains", "$current"), [sprint])).toEqual([]);
+    expect(filterRows(tasks, filter("contains", "$toString"), [sprint], "", current("s1"))).toEqual([]);
+  });
+  it("applyView passes the dynamic values on to the filters", () => {
+    const config = { filters: filter("contains", "$current") };
+    expect(ids(applyView(tasks, [sprint], config, "", current("s2")))).toEqual(["t2"]);
+  });
+  it("rejects a relation value that is not a list", () => {
+    expect(coerceValue("a", sprint)).toBeNull();
+    expect(coerceValue(null, sprint)).toBeNull();
   });
   it("leaves a text filter starting with $ alone", () => {
     const priced = [{ ...rows[0], title: "$current price" }];
@@ -196,6 +205,9 @@ describe("relations", () => {
     expect(prefillFromFilters([status, title], all)).toEqual({ status: "todo" });
     const both = ["a", "b"].map((value): Filter => ({ id: value, propertyId: "many", operator: "contains", value }));
     expect(prefillFromFilters(both, all)).toEqual({ many: ["a", "b"] });
+    const limited = both.map((f): Filter => ({ ...f, propertyId: "sprint" }));
+    expect(prefillFromFilters(limited, all)).toEqual({ sprint: ["a"] });
+    expect(prefillFromFilters([{ ...status, propertyId: "deleted" }], all)).toEqual({});
   });
 });
 
@@ -205,6 +217,13 @@ describe("server-managed settings", () => {
     expect(mergeConfig(stored, { relationDatabaseId: "other" })).toEqual(stored);
     expect(mergeConfig({}, { systemKey: "forged", relationLimit: 1, relationDatabaseId: "other" })).toEqual({
       relationDatabaseId: "other",
+    });
+  });
+  it("mergeConfig keeps the done options sent by a client", () => {
+    const options = [{ id: "x", name: "Cancelled", color: "red" as const, done: true }];
+    expect(mergeConfig({ systemKey: "sprint.tasks.status", options: [] }, { options })).toEqual({
+      systemKey: "sprint.tasks.status",
+      options,
     });
   });
   it("sanitizeProperties drops unknown and computed properties and normalizes values", () => {

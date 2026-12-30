@@ -119,3 +119,47 @@ test("sprints: enable, plan, change the current sprint and carry unfinished task
   await expect(page.getByRole("option", { name: /^Embedded database/ })).toBeVisible();
   await expect(slashOption).toHaveCount(0);
 });
+
+/** Opens a new board, so that the test does not depend on the sprints of the others. */
+async function newBoard(page: Page) {
+  const openCard = async () => {
+    await page.goto("/");
+    await page.getByTestId("sidebar").getByRole("link", { name: "Marketplace" }).click();
+    const card = page.getByTestId("feature-sprint");
+    await expect(card).toBeVisible();
+    return card;
+  };
+  let card = await openCard();
+  if (await card.getByTestId("feature-enable").isVisible()) {
+    await card.getByTestId("feature-enable").click();
+    await expect(page.getByTestId("page-title")).toHaveValue("Sprints");
+    card = await openCard();
+  }
+  await card.getByTestId("feature-add-page").click();
+  await expect(page.getByTestId("page-title")).toHaveValue(/^Sprints \d+$/);
+  await waitEditorSynced(page);
+}
+
+test("sprints: the announced effect is right when someone else has just changed the sprint", async ({ page }) => {
+  await newBoard(page);
+  await addRow(page, database(page, "Sprints"), "Alpha");
+
+  // Another tab starts a sprint that this one has not loaded.
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await waitEditorSynced(other);
+  await addRow(other, database(other, "Sprints"), "Beta");
+  await database(other, "Tasks").getByTestId("change-sprint").click();
+  await other.getByRole("radio", { name: "Beta" }).click();
+  await other.getByTestId("confirm-sprint").click();
+  await expect(database(other, "Tasks").getByTestId("sprint-banner")).toContainText("Beta");
+  const toDo = database(other, "Tasks").getByTestId("board-column").filter({ hasText: "To do" });
+  await toDo.getByTestId("board-new").click();
+  await expect(toDo.getByTestId("board-card")).toHaveCount(1);
+
+  await database(page, "Tasks").getByTestId("change-sprint").click();
+  await expect(page.getByTestId("sprint-preview")).toHaveText(
+    "1 unfinished task will move to Alpha. Beta will be closed.",
+  );
+  await other.close();
+});

@@ -4,9 +4,8 @@ import { z } from "zod";
 import { db, type Tx } from "@/lib/db";
 import { workspace } from "@/lib/db/schema";
 import { roleAllows } from "@/lib/permissions";
-import { features } from "@/marketplace/registry.server";
 import { ForbiddenError, requireWorkspace } from "../dal";
-import { findFeature, findInstalled } from "../features";
+import { features, findFeature, findInstalled } from "../features";
 
 /** Marketplace catalog, with the state of each feature in the workspace. */
 export async function listFeatures(workspaceId: string) {

@@ -6,6 +6,8 @@ import { databaseProperty, page, workspace } from "@/lib/db/schema";
 import { features } from "@/marketplace/registry.server";
 import type { Feature, ManagedDatabase, ManagedRow } from "@/marketplace/types";
 
+export { features };
+
 export function findFeature(key: string): Feature | undefined {
   return features.find((f) => f.manifest.key === key);
 }

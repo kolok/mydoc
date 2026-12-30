@@ -39,7 +39,7 @@ export interface Feature {
   beforeArchive?(tx: Tx, database: ManagedDatabase, rows: ManagedRow[]): Promise<void>;
   /** Throws a `RefusalError` to refuse that a row leaves its database. */
   beforeMove?(tx: Tx, database: ManagedDatabase, row: ManagedRow): Promise<void>;
-  /** Values, by property id, set on every new row. */
+  /** Values, by property id, set on every new row, and on a page moved into the database. */
   onCreate?(database: ManagedDatabase): Record<string, PropertyValue>;
   /** Values, by property id, that replace the original ones in the copy of a row. */
   onDuplicate?(database: ManagedDatabase, row: ManagedRow): Record<string, PropertyValue>;

@@ -5,8 +5,10 @@ import { enUS } from "date-fns/locale";
 import { Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 import { PageIcon, pageTitle } from "@/components/common/page-icon";
 import { qk, usePageMutations } from "@/hooks/queries";
+import { orRefused } from "@/lib/refusal";
 import { deletePagePermanently, getTrash } from "@/server/actions/pages";
 
 export function TrashPanel({ workspaceId }: { workspaceId: string }) {
@@ -15,7 +17,8 @@ export function TrashPanel({ workspaceId }: { workspaceId: string }) {
   const { data = [], isLoading } = useQuery({ queryKey: qk.trash(workspaceId), queryFn: () => getTrash(workspaceId) });
   const { restore } = usePageMutations(workspaceId);
   const destroy = useMutation({
-    mutationFn: deletePagePermanently,
+    mutationFn: (id: string) => orRefused(deletePagePermanently(id)),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "An error occurred"),
     onSettled: () => qc.invalidateQueries({ queryKey: qk.trash(workspaceId) }),
   });
   const items = data.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));

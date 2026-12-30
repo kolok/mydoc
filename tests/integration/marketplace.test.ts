@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { databaseProperty, page, user, workspace, workspaceMember, type WorkspaceRole } from "@/lib/db/schema";
 import { example } from "@/marketplace/example";
 import { features } from "@/marketplace/registry.server";
+import { RefusalError } from "@/lib/refusal";
 import { archiveRows, createRow, getDatabase, updateProperty, updateRowProperty } from "@/server/actions/databases";
 import { disableFeature, enableFeature, listFeatures } from "@/server/actions/features";
 import {
@@ -123,7 +124,7 @@ describe("rules of a feature", () => {
   beforeEach(async () => {
     const isLocked = (r: { properties: Record<string, unknown> }) => Object.values(r.properties).includes("doing");
     const refuse = async (locked: boolean) => {
-      if (locked) throw new Error("Row in progress");
+      if (locked) throw new RefusalError("Row in progress");
     };
     features[0] = {
       ...example,
@@ -146,10 +147,11 @@ describe("rules of a feature", () => {
     const locked = await createRow(databaseId, { properties: { [statusId]: "doing" } });
     const free = await createRow(databaseId, { properties: { [statusId]: "todo" } });
     await disableFeature(workspaceId, "example");
-    await expect(archiveRows([free.id, locked.id])).rejects.toThrow("Row in progress");
-    await expect(archivePage(locked.id)).rejects.toThrow("Row in progress");
-    await expect(deletePagePermanently(locked.id)).rejects.toThrow("Row in progress");
-    await expect(movePage(locked.id, { parentId: null })).rejects.toThrow("Row in progress");
+    const refused = { refused: "Row in progress" };
+    expect(await archiveRows([free.id, locked.id])).toEqual(refused);
+    expect(await archivePage(locked.id)).toEqual(refused);
+    expect(await deletePagePermanently(locked.id)).toEqual(refused);
+    expect(await movePage(locked.id, { parentId: null })).toEqual(refused);
     expect(await isArchived(free.id)).toBe(false);
     await archiveRows([free.id]);
     expect(await isArchived(free.id)).toBe(true);

@@ -40,6 +40,8 @@ ESLint rejects importing a feature from outside `src/marketplace/`, and from ano
 - Rules still apply while the feature is disabled, so that its data stays consistent. Only its actions and its
   interface go away.
 - Refuse an operation with `RefusalError`. Other error messages are hidden by Next.js in production.
+  An action that calls the rules wraps its body in `reportRefusal`, and the client reads the result with `orRefused`.
+- `onCreate` also applies to a page moved into the database: it never arrives with a state chosen elsewhere.
 - Several boards can exist in a workspace: start from a database id, never from "the" database of the workspace.
 - A duplicated database loses its `systemKey`s and becomes an ordinary one.
 

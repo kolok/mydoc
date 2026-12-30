@@ -6,9 +6,16 @@ import { db } from "@/lib/db";
 import { page, pageDoc, user, workspace, workspaceMember } from "@/lib/db/schema";
 import { FRAGMENT_NAME } from "@/lib/collab/plaintext";
 import { patchProperties } from "@/server/row-properties";
-import { createRow, deleteProperty, getDatabase, updateRowProperty } from "@/server/actions/databases";
+import {
+  createRow,
+  deleteProperty,
+  duplicateProperty,
+  getDatabase,
+  updateProperty,
+  updateRowProperty,
+} from "@/server/actions/databases";
 import { disableFeature, enableFeature } from "@/server/actions/features";
-import { createPage, duplicatePage } from "@/server/actions/pages";
+import { createPage, duplicatePage, movePage } from "@/server/actions/pages";
 import { sprint } from "..";
 import { CURRENT_SPRINT, KEYS, STATE } from "../keys";
 
@@ -87,6 +94,23 @@ describe("sprint state", () => {
     const row = await createRow(sprintsId);
     await expect(updateRowProperty(row.id, state.id, STATE.current)).rejects.toThrow(/managed/);
     await expect(deleteProperty(state.id)).rejects.toThrow(/managed/);
+    await expect(duplicateProperty(state.id)).rejects.toThrow(/managed/);
+    await expect(updateProperty(state.id, { type: "select" })).rejects.toThrow(/managed/);
+    await expect(updateProperty(state.id, { config: { options: [] } })).rejects.toThrow(/managed/);
+    expect(prop(await getDatabase(sprintsId), KEYS.sprintState)).toEqual(state);
+  });
+
+  it("is « Planned » for a page moved into the database, but kept when a sprint is reordered", async () => {
+    const { id } = prop(await getDatabase(sprintsId), KEYS.sprintState);
+    const stateOf = async (rowId: string) =>
+      (await getDatabase(sprintsId)).rows.find((r) => r.id === rowId)?.properties[id];
+    const loose = await createPage({ workspaceId, title: "Sprint 1" });
+    await movePage(loose.id, { parentId: sprintsId });
+    expect(await stateOf(loose.id)).toBe(STATE.planned);
+
+    await setState(loose.id, STATE.closed);
+    await movePage(loose.id, { parentId: sprintsId });
+    expect(await stateOf(loose.id)).toBe(STATE.closed);
   });
 });
 
